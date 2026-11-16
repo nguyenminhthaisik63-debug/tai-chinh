@@ -83,6 +83,7 @@ small{color:var(--muted)}
       <div><small>Chi / Расход</small><b class="out" id="sOut">0</b></div>
       <div><small>Còn / Остаток</small><b id="sBal">0</b></div>
     </div>
+    <small style="display:block;margin:-4px 2px 8px">Đơn vị thống kê / Валюта статистики: <b class="cs"></b></small>
     <div class="card"><b>6 tháng / 6 месяцев</b> <small>(<span class="in">■ Thu</span> <span class="out">■ Chi</span>)</small><div class="chart" id="chart"></div></div>
     <div class="card"><b>Chi theo danh mục / По категориям</b><div id="cats" style="margin-top:8px"></div></div>
   </section>
@@ -111,12 +112,17 @@ small{color:var(--muted)}
   <!-- Cài đặt -->
   <section class="tab" id="t-set">
     <div class="card">
-      <b>💱 Tỷ giá / Курс</b>
-      <div class="bud" style="margin-top:8px"><span style="width:auto">1 ₽ =</span><input type="number" min="0" id="rate"><span style="width:auto">VND</span></div>
-      <small>Chỉ áp dụng cho giao dịch mới. / Только для новых операций.</small>
+      <b>💱 Tiền tệ thống kê mặc định / Валюта по умолчанию</b>
+      <div class="chips" id="sBase"></div>
+      <small style="display:block;margin-top:6px">Tổng thu/chi, biểu đồ, ngân sách, mục tiêu đều hiển thị theo tiền tệ này. Khi đổi, ngân sách và mục tiêu tự quy đổi theo tỷ giá hiện tại. / Все итоги, графики, лимиты и цели показываются в этой валюте и пересчитываются по текущему курсу при смене.</small>
     </div>
     <div class="card">
-      <b>📏 Ngân sách tháng / Лимиты (VND)</b>
+      <b>📈 Tỷ giá / Курс</b>
+      <div class="bud" style="margin-top:8px"><span style="width:auto">1 ₽ =</span><input type="number" min="0" step="any" id="rate"><span style="width:auto">₫ VND</span></div>
+      <small>Mỗi giao dịch lưu tỷ giá lúc nhập, đổi tỷ giá chỉ ảnh hưởng giao dịch mới. / Курс фиксируется в момент ввода операции.</small>
+    </div>
+    <div class="card">
+      <b>📏 Ngân sách tháng / Лимиты (<span class="cs"></span>)</b>
       <div id="budgets" style="margin-top:8px"></div>
       <small>Để trống hoặc 0 = không giới hạn.</small>
     </div>
@@ -146,7 +152,7 @@ small{color:var(--muted)}
   <h3>Thêm giao dịch / Новая операция</h3>
   <div class="chips" id="sAddType"></div>
   <label>Số tiền / Сумма</label>
-  <input id="amount" type="number" min="0" inputmode="decimal" class="big" placeholder="0">
+  <input id="amount" type="number" min="0" step="any" inputmode="decimal" class="big" placeholder="0">
   <div class="chips" id="sAddCur"></div>
   <label>Danh mục / Категория</label>
   <div class="chips" id="sAddCat"></div>
@@ -159,7 +165,7 @@ small{color:var(--muted)}
 <div class="modal" id="mGoal"><div class="sheet">
   <h3>Mục tiêu mới / Новая цель</h3>
   <label>Tên / Название</label><input id="gName" placeholder="Ví dụ: Mua laptop">
-  <label>Số tiền cần (VND) / Нужная сумма</label><input id="gTarget" type="number" min="0" inputmode="decimal">
+  <label>Số tiền cần (<span class="cs"></span>) / Нужная сумма</label><input id="gTarget" type="number" min="0" step="any" inputmode="decimal">
   <div class="row"><button class="sec" onclick="closeM()">Hủy</button><button id="gAdd">Tạo / Создать</button></div>
 </div></div>
 
@@ -168,7 +174,7 @@ small{color:var(--muted)}
   <h3>Giao dịch định kỳ / Регулярный платёж</h3>
   <div class="chips" id="sRType"></div>
   <label>Số tiền / Сумма</label>
-  <input id="rAmount" type="number" min="0" inputmode="decimal" class="big" placeholder="0">
+  <input id="rAmount" type="number" min="0" step="any" inputmode="decimal" class="big" placeholder="0">
   <div class="chips" id="sRCur"></div>
   <label>Danh mục / Категория</label>
   <div class="chips" id="sRCat"></div>
@@ -181,16 +187,40 @@ small{color:var(--muted)}
 const KEY = 'finance_tx_v1', BKEY = 'finance_budget_v1', GKEY = 'finance_goals_v1', RKEY = 'finance_rec_v1', SKEY = 'finance_settings_v1';
 const CATS = ['Ăn uống', 'Đi lại', 'Học tập', 'Nhà ở', 'Giải trí', 'Khác'];
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-let tx = load(KEY, []), budget = load(BKEY, {}), goals = load(GKEY, []), recs = load(RKEY, []), settings = load(SKEY, { rate: 340 });
+let tx = load(KEY, []), budget = load(BKEY, {}), goals = load(GKEY, []), recs = load(RKEY, []), settings = load(SKEY, {});
 const $ = id => document.getElementById(id);
-const fmt = n => Math.round(n).toLocaleString('vi-VN');
+const r2 = n => Math.round(n * 100) / 100;
+const sy = cur => cur === 'RUB' ? '₽' : '₫';
+const fmtC = (n, cur) => Number(n).toLocaleString(cur === 'RUB' ? 'ru-RU' : 'vi-VN', { maximumFractionDigits: cur === 'RUB' ? 2 : 0 });
+const fmt = n => fmtC(n, settings.base);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const today = new Date().toISOString().slice(0, 10);
 const curMonth = today.slice(0, 7);
 let sel = curMonth;
+
+// Chuẩn hóa dữ liệu cũ (VND) sang định dạng mới / миграция старых данных
+function normalize() {
+  if (!settings.rate) settings.rate = 340;
+  const legacy = !settings.base;
+  tx.forEach(t => {
+    if (t.rate === undefined) {
+      if (t.cur === 'RUB' && t.orig) t.rate = (t.amount / t.orig) || settings.rate;
+      else { t.cur = 'VND'; t.orig = t.amount || 0; t.rate = settings.rate; }
+    }
+    delete t.amount;
+  });
+  if (legacy) {
+    settings.base = 'RUB';
+    Object.keys(budget).forEach(c => budget[c] = r2(budget[c] / settings.rate));
+    goals.forEach(g => { g.target = r2(g.target / settings.rate); g.saved = r2(g.saved / settings.rate); });
+  }
+}
+normalize();
 $('rate').value = settings.rate;
 
-const toVND = (a, cur) => cur === 'RUB' ? a * settings.rate : a;
+// Giá trị giao dịch theo tiền tệ thống kê / сумма в валюте статистики
+const val = t => t.cur === settings.base ? t.orig : (settings.base === 'RUB' ? t.orig / t.rate : t.orig * t.rate);
+const toBase = (a, cur) => cur === settings.base ? a : (settings.base === 'RUB' ? a / settings.rate : a * settings.rate);
 const shiftMonth = (m, k) => { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + k, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 
 function save() {
@@ -214,12 +244,10 @@ function closeM() { document.querySelectorAll('.modal').forEach(m => m.classList
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if (e.target === m) closeM(); });
 
 // ---- Nút chọn (chips) ----
-const S = { addType: 'out', addCur: 'VND', addCat: CATS[0], rType: 'out', rCur: 'VND', rCat: CATS[0] };
-const OPT = {
-  addType: [['out', 'Chi / Расход'], ['in', 'Thu / Доход']], rType: [['out', 'Chi / Расход'], ['in', 'Thu / Доход']],
-  addCur: [['VND', 'VND'], ['RUB', 'RUB ₽']], rCur: [['VND', 'VND'], ['RUB', 'RUB ₽']],
-  addCat: CATS.map(c => [c, c]), rCat: CATS.map(c => [c, c])
-};
+const S = { addType: 'out', addCur: settings.base, addCat: CATS[0], rType: 'out', rCur: settings.base, rCat: CATS[0] };
+const CURS = [['RUB', 'RUB ₽'], ['VND', 'VND ₫']];
+const TYPES = [['out', 'Chi / Расход'], ['in', 'Thu / Доход']];
+const OPT = { addType: TYPES, rType: TYPES, addCur: CURS, rCur: CURS, addCat: CATS.map(c => [c, c]), rCat: CATS.map(c => [c, c]) };
 const SEG = { sAddType: 'addType', sAddCur: 'addCur', sAddCat: 'addCat', sRType: 'rType', sRCur: 'rCur', sRCat: 'rCat' };
 function drawSeg(id) {
   const key = SEG[id], isType = key.endsWith('Type');
@@ -229,10 +257,27 @@ function drawSeg(id) {
 }
 Object.keys(SEG).forEach(drawSeg);
 
+// ---- Tiền tệ thống kê mặc định ----
+function drawBase() {
+  $('sBase').innerHTML = CURS.map(([v, l]) => `<button class="chip ${settings.base === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('');
+  $('sBase').querySelectorAll('button').forEach(b => b.onclick = () => setBase(b.dataset.v));
+}
+function setBase(c) {
+  if (c === settings.base) return;
+  const f = c === 'VND' ? settings.rate : 1 / settings.rate;
+  const conv = v => c === 'VND' ? Math.round(v * f) : r2(v * f);
+  Object.keys(budget).forEach(k => budget[k] = conv(budget[k]));
+  goals.forEach(g => { g.target = conv(g.target); g.saved = conv(g.saved); });
+  settings.base = c;
+  S.addCur = c; S.rCur = c;
+  save(); drawSeg('sAddCur'); drawSeg('sRCur'); drawBase(); buildBudgets(); render();
+}
+drawBase();
+
 // ---- Ngân sách ----
 function buildBudgets() {
   $('budgets').innerHTML = CATS.map((c, i) =>
-    `<div class="bud"><span>${c}</span><input type="number" min="0" id="b${i}" placeholder="Giới hạn" value="${budget[c] || ''}"></div>`).join('');
+    `<div class="bud"><span>${c}</span><input type="number" min="0" step="any" id="b${i}" placeholder="Giới hạn" value="${budget[c] || ''}"></div>`).join('');
   CATS.forEach((c, i) => $('b' + i).oninput = e => {
     const v = parseFloat(e.target.value);
     if (v > 0) budget[c] = v; else delete budget[c];
@@ -250,9 +295,8 @@ function applyRecurring() {
     while (m <= curMonth) {
       const d = m + '-' + String(r.day).padStart(2, '0');
       if (d <= today && !tx.some(t => t.recId === r.id && t.date.startsWith(m))) {
-        const t = { id: Date.now() + Math.random(), recId: r.id, type: r.type, amount: toVND(r.amount, r.cur), cat: r.cat, date: d, note: r.note };
-        if (r.cur === 'RUB') { t.cur = 'RUB'; t.orig = r.amount; }
-        tx.push(t); changed = true;
+        tx.push({ id: Date.now() + Math.random(), recId: r.id, type: r.type, cur: r.cur, orig: r.amount, rate: settings.rate, cat: r.cat, date: d, note: r.note });
+        changed = true;
       }
       m = shiftMonth(m, 1);
     }
@@ -271,7 +315,7 @@ function renderRecs() {
   $('recs').innerHTML = recs.map(r => `
     <div class="item">
       <div>${r.cat}${r.note ? ' · ' + esc(r.note) : ''}<br><small>Ngày ${r.day} hằng tháng / ${r.day}-го числа</small></div>
-      <div><b class="${r.type}">${r.type === 'in' ? '+' : '−'}${fmt(r.amount)}${r.cur === 'RUB' ? ' ₽' : ''}</b>
+      <div><b class="${r.type}">${r.type === 'in' ? '+' : '−'}${fmtC(r.amount, r.cur)} ${sy(r.cur)}</b>
       <button class="del" onclick="delRec(${r.id})">✕</button></div>
     </div>`).join('') || '<small>Chưa có. Bấm "+ Tạo". / Пока пусто.</small>';
 }
@@ -283,8 +327,8 @@ function renderChart() {
     const m = shiftMonth(sel, -i);
     data.push({
       m,
-      i: tx.filter(t => t.type === 'in' && t.date.startsWith(m)).reduce((s, t) => s + t.amount, 0),
-      o: tx.filter(t => t.type === 'out' && t.date.startsWith(m)).reduce((s, t) => s + t.amount, 0)
+      i: tx.filter(t => t.type === 'in' && t.date.startsWith(m)).reduce((s, t) => s + val(t), 0),
+      o: tx.filter(t => t.type === 'out' && t.date.startsWith(m)).reduce((s, t) => s + val(t), 0)
     });
   }
   const max = Math.max(1, ...data.map(d => Math.max(d.i, d.o)));
@@ -299,15 +343,16 @@ function renderChart() {
 }
 
 // ---- Mục tiêu & dự báo ----
+const net = list => list.reduce((s, t) => s + (t.type === 'in' ? val(t) : -val(t)), 0);
 function avgSavings() {
   const vals = [];
   for (let i = 1; i <= 3; i++) {
     const list = tx.filter(t => t.date.startsWith(shiftMonth(curMonth, -i)));
-    if (list.length) vals.push(list.reduce((s, t) => s + (t.type === 'in' ? t.amount : -t.amount), 0));
+    if (list.length) vals.push(net(list));
   }
   if (!vals.length) {
     const list = tx.filter(t => t.date.startsWith(curMonth));
-    if (list.length) vals.push(list.reduce((s, t) => s + (t.type === 'in' ? t.amount : -t.amount), 0));
+    if (list.length) vals.push(net(list));
   }
   return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
 }
@@ -318,18 +363,18 @@ function forecast(g, avg) {
   if (avg <= 0) return 'Chưa có tiền dư để dự báo. / Нет накоплений для прогноза.';
   const n = Math.ceil(left / avg);
   const m = shiftMonth(curMonth, n);
-  return `📈 ~${n} tháng (${m.slice(5)}/${m.slice(0, 4)}), dư ~${fmt(avg)}/tháng. / ~${n} мес.`;
+  return `📈 ~${n} tháng (${m.slice(5)}/${m.slice(0, 4)}), dư ~${fmt(avg)} ${sy(settings.base)}/tháng. / ~${n} мес.`;
 }
 function renderGoals() {
-  const avg = avgSavings();
+  const avg = avgSavings(), s = sy(settings.base);
   $('goals').innerHTML = goals.map(g => {
     const pct = Math.min(100, g.saved / g.target * 100);
     return `<div class="goal">
-      <div><b>${esc(g.name)}</b> — ${fmt(g.saved)} / ${fmt(g.target)} <small>(${Math.round(pct)}%)</small>
+      <div><b>${esc(g.name)}</b> — ${fmt(g.saved)} / ${fmt(g.target)} ${s} <small>(${Math.round(pct)}%)</small>
       <button class="del" onclick="delGoal(${g.id})">✕</button></div>
       <div class="bar"><i style="width:${pct}%;background:var(--pri)"></i></div>
       <div class="fc">${forecast(g, avg)}</div>
-      <div class="row" style="margin-top:0"><input type="number" min="0" inputmode="decimal" placeholder="Góp thêm" id="g${g.id}"><button onclick="contrib(${g.id})">+ Góp</button></div>
+      <div class="row" style="margin-top:0"><input type="number" min="0" step="any" inputmode="decimal" placeholder="Góp thêm (${s})" id="g${g.id}"><button onclick="contrib(${g.id})">+ Góp</button></div>
     </div>`;
   }).join('') || '<small>Chưa có. Bấm "+ Tạo". / Пока пусто.</small>';
 }
@@ -350,17 +395,18 @@ $('gAdd').onclick = () => {
 
 // ---- Render chính ----
 function render() {
+  document.querySelectorAll('.cs').forEach(e => e.textContent = sy(settings.base));
   $('mLabel').textContent = sel.slice(5) + '/' + sel.slice(0, 4);
   const cur = tx.filter(t => t.date.startsWith(sel)).sort((a, b) => b.date.localeCompare(a.date));
-  const sIn = cur.filter(t => t.type === 'in').reduce((s, t) => s + t.amount, 0);
-  const sOut = cur.filter(t => t.type === 'out').reduce((s, t) => s + t.amount, 0);
+  const sIn = cur.filter(t => t.type === 'in').reduce((s, t) => s + val(t), 0);
+  const sOut = cur.filter(t => t.type === 'out').reduce((s, t) => s + val(t), 0);
   $('sIn').textContent = fmt(sIn);
   $('sOut').textContent = fmt(sOut);
   $('sBal').textContent = fmt(sIn - sOut);
   $('sBal').className = sIn - sOut >= 0 ? 'in' : 'out';
 
   const spent = {};
-  cur.filter(t => t.type === 'out').forEach(t => spent[t.cat] = (spent[t.cat] || 0) + t.amount);
+  cur.filter(t => t.type === 'out').forEach(t => spent[t.cat] = (spent[t.cat] || 0) + val(t));
   const rows = CATS.filter(c => spent[c] || budget[c]).map(c => {
     const v = spent[c] || 0, lim = budget[c];
     let pct, color = 'var(--out)', label = fmt(v);
@@ -378,7 +424,7 @@ function render() {
   $('list').innerHTML = cur.map(t => `
     <div class="item">
       <div>${t.cat}${t.recId ? ' 🔁' : ''}<br><small>${t.date}${t.note ? ' · ' + esc(t.note) : ''}</small></div>
-      <div><b class="${t.type}">${t.type === 'in' ? '+' : '−'}${fmt(t.amount)}</b>${t.cur === 'RUB' ? ` <small>(${fmt(t.orig)} ₽)</small>` : ''}
+      <div><b class="${t.type}">${t.type === 'in' ? '+' : '−'}${fmt(val(t))} ${sy(settings.base)}</b>${t.cur !== settings.base ? ` <small>(${fmtC(t.orig, t.cur)} ${sy(t.cur)})</small>` : ''}
       <button class="del" onclick="del(${t.id})">✕</button></div>
     </div>`).join('') || '<small>Chưa có giao dịch. Bấm nút + ở góc phải. / Нажмите + справа.</small>';
 
@@ -395,14 +441,13 @@ $('add').onclick = () => {
   const raw = parseFloat($('amount').value);
   if (!raw || raw <= 0) return;
   const date = $('date').value || today;
-  const t = { id: Date.now(), type: S.addType, amount: toVND(raw, S.addCur), cat: S.addCat, date, note: $('note').value.trim() };
-  if (S.addCur === 'RUB') { t.cur = 'RUB'; t.orig = raw; }
+  const t = { id: Date.now(), type: S.addType, cur: S.addCur, orig: raw, rate: settings.rate, cat: S.addCat, date, note: $('note').value.trim() };
   tx.push(t);
   $('amount').value = ''; $('note').value = '';
   sel = date.slice(0, 7);
   save(); closeM(); render();
   if (t.type === 'out' && budget[t.cat]) {
-    const total = tx.filter(x => x.type === 'out' && x.cat === t.cat && x.date.startsWith(sel)).reduce((s, x) => s + x.amount, 0);
+    const total = tx.filter(x => x.type === 'out' && x.cat === t.cat && x.date.startsWith(sel)).reduce((s, x) => s + val(x), 0);
     if (total > budget[t.cat]) alert(`⚠ "${t.cat}" đã vượt ngân sách!\nКатегория «${t.cat}» превысила лимит!`);
   }
 };
@@ -433,9 +478,11 @@ $('imp').onchange = e => {
       const d = JSON.parse(r.result);
       if (!Array.isArray(d.tx)) throw 0;
       if (!confirm('Ghi đè dữ liệu hiện tại? / Заменить текущие данные?')) return;
-      tx = d.tx; budget = d.budget || {}; goals = d.goals || []; recs = d.recs || []; settings = d.settings || { rate: 340 };
+      tx = d.tx; budget = d.budget || {}; goals = d.goals || []; recs = d.recs || []; settings = d.settings || {};
+      normalize();
+      S.addCur = settings.base; S.rCur = settings.base;
       $('rate').value = settings.rate;
-      save(); buildBudgets(); render();
+      save(); drawSeg('sAddCur'); drawSeg('sRCur'); drawBase(); buildBudgets(); render();
     } catch (err) { alert('File không hợp lệ / Неверный файл'); }
   };
   r.readAsText(f);
