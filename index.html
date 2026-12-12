@@ -11,14 +11,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#f5f6fa;--card:#fff;--text:#1f2430;--muted:#7a8194;--in:#16a34a;--out:#dc2626;--warn:#f59e0b;--pri:#2563eb;--bd:#e3e6ee}
-@media (prefers-color-scheme:dark){:root{--bg:#14161c;--card:#1d2029;--text:#e8eaf0;--muted:#8f96a8;--bd:#2c303c}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161c;--card:#1d2029;--text:#e8eaf0;--muted:#8f96a8;--bd:#2c303c}}
+:root[data-theme="dark"]{--bg:#14161c;--card:#1d2029;--text:#e8eaf0;--muted:#8f96a8;--bd:#2c303c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;max-width:720px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--bd)}
-header b{font-size:17px}
-.mnav{display:flex;align-items:center;gap:6px}
-.mnav span{min-width:76px;text-align:center;font-weight:600}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--bd)}
+header b{font-size:16px;white-space:nowrap}
+.hdr-right{display:flex;align-items:center;gap:6px}
+.mnav{display:flex;align-items:center;gap:4px}
+.mnav span{min-width:70px;text-align:center;font-weight:600;font-size:14px}
+.theme-btn{background:var(--bg);color:var(--text);border:1px solid var(--bd);padding:7px 10px;border-radius:10px;font-size:14px;line-height:1}
 main{flex:1;overflow-y:auto;padding:12px 12px 90px}
 .tab{display:none}.tab.show{display:block}
 nav{display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0)}
@@ -29,37 +32,72 @@ nav button.on{color:var(--pri);font-weight:700}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .row>*{flex:1;min-width:100px}
-input,button{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--text)}
+input,select,button{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--text)}
 button{background:var(--pri);color:#fff;border:0;cursor:pointer}
 button.sec{background:var(--bd);color:var(--text)}
-.chip{background:var(--bd);color:var(--text);padding:8px 12px;border-radius:20px;flex:none;min-width:0;font-size:14px}
+.chip{background:var(--bd);color:var(--text);padding:7px 12px;border-radius:20px;flex:none;min-width:0;font-size:13px}
 .chip.on{background:var(--pri);color:#fff}
 .chip.in.on{background:var(--in)}.chip.out.on{background:var(--out)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .sum small{display:block}
 .sum b{font-size:15px}
-.in{color:var(--in)}.out{color:var(--out)}
+.wallets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.wbox{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
+.wbox small{display:block;font-size:11px}
+.wbox b{font-size:15px}
+.in{color:var(--in)}.out{color:var(--out)}.xfer{color:var(--pri)}
 small{color:var(--muted)}
-.item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd)}
 .item:last-child{border:0}
-.del{background:none;color:var(--muted);padding:4px 8px;flex:none;min-width:0}
+.item-info{flex:1;min-width:0;word-break:break-word}
+.item-act{display:flex;align-items:center;gap:2px;flex:none;text-align:right}
+.icon-btn{background:none;color:var(--muted);padding:6px 7px;flex:none;min-width:0;font-size:15px;border-radius:8px}
+.icon-btn:active{background:var(--bd)}
 .bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin:3px 0 8px}
 .bar i{display:block;height:100%}
 .over{color:var(--out);font-weight:600}
-.chart{display:flex;align-items:flex-end;gap:6px;height:100px;margin-top:8px}
-.col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
-.pair{display:flex;align-items:flex-end;gap:2px;width:100%;flex:1}
-.pair i{flex:1;border-radius:3px 3px 0 0;min-height:1px}
-.col small{font-size:11px;margin-top:3px}
+/* Nhắc sao lưu dữ liệu */
+.bak-banner{display:none;align-items:center;justify-content:space-between;gap:8px;background:rgba(245,158,11,.14);border:1px solid var(--warn);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:12px}
+.bak-banner.show{display:flex}
+.bak-banner button{padding:5px 10px;font-size:12px;background:var(--warn);color:#111;font-weight:600;flex:none}
+/* Biểu đồ cột 6 tháng tương tác */
+.chart{display:flex;align-items:flex-end;gap:6px;height:112px;margin-top:8px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;padding:4px 3px 2px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s}
+.col:hover{background:var(--bg)}
+.col.active{background:var(--bg);border-color:var(--pri)}
+.pair{display:flex;align-items:flex-end;gap:3px;width:100%;flex:1}
+.pair i{flex:1;border-radius:3px 3px 0 0;min-height:2px;transition:height .25s}
+.col small{font-size:11px;margin-top:4px;font-weight:600}
+.chart-tip{margin-top:8px;padding:8px 10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px}
+/* Biểu đồ Donut SVG cơ cấu chi tiêu */
+.donut-wrap{display:flex;align-items:center;gap:14px;margin-top:10px;padding-bottom:10px;border-bottom:1px dashed var(--bd)}
+.donut-box{position:relative;width:128px;height:128px;flex:none}
+.donut-box svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:12px}
+.donut-center small{font-size:10px;line-height:1.1}
+.donut-center b{font-size:12px;margin-top:2px;word-break:break-all}
+.donut-leg{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.leg-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+.leg-left{display:flex;align-items:center;gap:6px;min-width:0}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.leg-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .goal{padding:8px 0;border-bottom:1px solid var(--bd)}
 .goal:last-child{border:0}
 .fc{font-size:13px;color:var(--pri);margin-bottom:4px}
 .bud{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.bud span{width:80px}
+.bud span{width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bud input{flex:1;min-width:0}
-.head{display:flex;justify-content:space-between;align-items:center}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .head button{padding:7px 14px}
+.flt-bar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.flt-bar input{flex:2;min-width:140px;padding:8px 10px;font-size:14px}
+.flt-bar select{flex:1;min-width:105px;padding:8px 8px;font-size:13px}
+.flt-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px dashed var(--bd);font-size:12px}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:5px 10px;font-size:13px}
+.tag b{font-weight:500}
+.tag button{background:none;color:var(--muted);padding:0 2px;font-size:13px;line-height:1}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:10}
 .modal.show{display:flex}
 .sheet{background:var(--card);width:100%;max-width:720px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px;max-height:92%;overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0))}
@@ -72,25 +110,85 @@ small{color:var(--muted)}
 <body>
 <header>
   <b>💰 Tài chính / Финансы</b>
-  <div class="mnav"><button class="sec" id="prev">◀</button><span id="mLabel"></span><button class="sec" id="next">▶</button></div>
+  <div class="hdr-right">
+    <div class="mnav"><button class="sec" style="padding:6px 9px" id="prev">◀</button><span id="mLabel"></span><button class="sec" style="padding:6px 9px" id="next">▶</button></div>
+    <button class="theme-btn" id="themeBtn" title="Đổi giao diện Sáng/Tối / Сменить тему">🌓</button>
+  </div>
 </header>
 
 <main>
   <!-- Tổng quan -->
   <section class="tab show" id="t-home">
+    <!-- Nhắc sao lưu định kỳ -->
+    <div class="bak-banner" id="bakBanner">
+      <span>💾 Bạn đã lâu chưa sao lưu dữ liệu JSON. / Давно не делали резервную копию.</span>
+      <button onclick="exportJson()">Sao lưu ngay</button>
+    </div>
+
+    <!-- Số dư tích lũy theo ví -->
+    <div class="card">
+      <div class="head">
+        <b>👛 Số dư ví / Баланс кошельков</b>
+        <button class="sec" style="padding:5px 10px;font-size:12px" onclick="openXfer()">⇄ Đổi tiền / Обмен</button>
+      </div>
+      <div class="wallets">
+        <div class="wbox"><small>Ví Rúp / Кошелёк RUB</small><b id="wRub">0 ₽</b></div>
+        <div class="wbox"><small>Ví Việt / Кошелёк VND</small><b id="wVnd">0 ₫</b></div>
+      </div>
+      <small style="display:block;margin-top:6px">Tổng quy đổi / Всего (<span class="cs"></span>): <b id="wTotal">0</b></small>
+    </div>
+
+    <!-- Thu chi tháng chọn -->
     <div class="card sum">
-      <div><small>Thu / Доход</small><b class="in" id="sIn">0</b></div>
-      <div><small>Chi / Расход</small><b class="out" id="sOut">0</b></div>
-      <div><small>Còn / Остаток</small><b id="sBal">0</b></div>
+      <div><small>Thu tháng / Доход</small><b class="in" id="sIn">0</b></div>
+      <div><small>Chi tháng / Расход</small><b class="out" id="sOut">0</b></div>
+      <div><small>Chênh lệch / Разница</small><b id="sBal">0</b></div>
     </div>
     <small style="display:block;margin:-4px 2px 8px">Đơn vị thống kê / Валюта статистики: <b class="cs"></b></small>
-    <div class="card"><b>6 tháng / 6 месяцев</b> <small>(<span class="in">■ Thu</span> <span class="out">■ Chi</span>)</small><div class="chart" id="chart"></div></div>
-    <div class="card"><b>Chi theo danh mục / По категориям</b><div id="cats" style="margin-top:8px"></div></div>
+
+    <!-- Biểu đồ cột 6 tháng tương tác -->
+    <div class="card">
+      <div class="head">
+        <b>📊 6 tháng / 6 месяцев</b>
+        <small>(<span class="in">■ Thu</span> <span class="out">■ Chi</span>)</small>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="chart-tip" id="chartTip"></div>
+    </div>
+
+    <!-- Biểu đồ tròn Donut SVG & Tiến độ ngân sách danh mục -->
+    <div class="card">
+      <b>🍩 Chi theo danh mục / Расходы по категориям</b>
+      <div id="donutArea"></div>
+      <div id="cats" style="margin-top:8px"></div>
+    </div>
   </section>
 
-  <!-- Giao dịch -->
+  <!-- Giao dịch (có tìm kiếm, lọc và sửa) -->
   <section class="tab" id="t-list">
-    <div class="card"><b>Giao dịch / Операции</b><div id="list"></div></div>
+    <div class="card">
+      <div class="head">
+        <b>Giao dịch / Операции</b>
+        <button class="sec" id="fReset" style="padding:5px 10px;font-size:12px;display:none">Đặt lại / Сброс</button>
+      </div>
+      <div class="flt-bar">
+        <input id="fSearch" type="search" placeholder="🔍 Tìm ghi chú... / Поиск заметки...">
+        <select id="fType">
+          <option value="all">Loại: Tất cả / Все</option>
+          <option value="out">Chi / Расход</option>
+          <option value="in">Thu / Доход</option>
+          <option value="xfer">Đổi tiền / Обмен</option>
+        </select>
+        <select id="fCat"></select>
+        <select id="fCur">
+          <option value="all">Tiền: Tất cả / Все</option>
+          <option value="RUB">RUB ₽</option>
+          <option value="VND">VND ₫</option>
+        </select>
+      </div>
+      <div class="flt-meta" id="fMeta"></div>
+      <div id="list" style="margin-top:4px"></div>
+    </div>
   </section>
 
   <!-- Mục tiêu -->
@@ -112,9 +210,13 @@ small{color:var(--muted)}
   <!-- Cài đặt -->
   <section class="tab" id="t-set">
     <div class="card">
+      <b>🎨 Giao diện / Тема оформления</b>
+      <div class="chips" id="sTheme"></div>
+    </div>
+    <div class="card">
       <b>💱 Tiền tệ thống kê mặc định / Валюта по умолчанию</b>
       <div class="chips" id="sBase"></div>
-      <small style="display:block;margin-top:6px">Tổng thu/chi, biểu đồ, ngân sách, mục tiêu đều hiển thị theo tiền tệ này. Khi đổi, ngân sách và mục tiêu tự quy đổi theo tỷ giá hiện tại. / Все итоги, графики, лимиты и цели показываются в этой валюте и пересчитываются по текущему курсу при смене.</small>
+      <small style="display:block;margin-top:6px">Tổng thu/chi, biểu đồ, ngân sách, mục tiêu đều hiển thị theo tiền tệ này. Khi đổi, ngân sách và mục tiêu tự quy đổi theo tỷ giá hiện tại. / Все итоги, графики, лимиты и цели показываются в этой валюте.</small>
     </div>
     <div class="card">
       <b>📈 Tỷ giá / Курс</b>
@@ -122,22 +224,39 @@ small{color:var(--muted)}
       <small>Mỗi giao dịch lưu tỷ giá lúc nhập, đổi tỷ giá chỉ ảnh hưởng giao dịch mới. / Курс фиксируется в момент ввода операции.</small>
     </div>
     <div class="card">
+      <b>🏷️ Danh mục Chi / Категории расходов</b>
+      <div class="tag-list" id="listCatsOut"></div>
+      <div class="row">
+        <input id="newCatOut" placeholder="Tên danh mục chi mới..." onkeydown="if(event.key==='Enter')addCat('out')">
+        <button style="flex:none" onclick="addCat('out')">+ Thêm</button>
+      </div>
+    </div>
+    <div class="card">
+      <b>🏷️ Danh mục Thu / Категории доходов</b>
+      <div class="tag-list" id="listCatsIn"></div>
+      <div class="row">
+        <input id="newCatIn" placeholder="Tên danh mục thu mới..." onkeydown="if(event.key==='Enter')addCat('in')">
+        <button style="flex:none" onclick="addCat('in')">+ Thêm</button>
+      </div>
+    </div>
+    <div class="card">
       <b>📏 Ngân sách tháng / Лимиты (<span class="cs"></span>)</b>
       <div id="budgets" style="margin-top:8px"></div>
       <small>Để trống hoặc 0 = không giới hạn.</small>
     </div>
     <div class="card">
-      <b>💾 Sao lưu / Резервная копия</b>
+      <b>💾 Sao lưu & Khôi phục / Резервная копия</b>
       <div class="row">
-        <button id="exp">Xuất / Экспорт</button>
-        <button class="sec" id="impBtn">Nhập / Импорт</button>
+        <button id="exp">Xuất JSON / Экспорт</button>
+        <button class="sec" id="impBtn">Nhập JSON / Импорт</button>
         <input type="file" id="imp" accept=".json" hidden>
       </div>
+      <small id="bakInfo" style="display:block;margin-top:6px"></small>
     </div>
   </section>
 </main>
 
-<button class="fab" onclick="openM('mAdd')">+</button>
+<button class="fab" onclick="openAdd()">+</button>
 
 <nav>
   <button class="on" data-tab="home"><span>🏠</span>Tổng quan</button>
@@ -147,9 +266,9 @@ small{color:var(--muted)}
   <button data-tab="set"><span>⚙️</span>Cài đặt</button>
 </nav>
 
-<!-- Modal: thêm giao dịch -->
+<!-- Modal: thêm / sửa giao dịch -->
 <div class="modal" id="mAdd"><div class="sheet">
-  <h3>Thêm giao dịch / Новая операция</h3>
+  <h3 id="mAddTitle">Thêm giao dịch / Новая операция</h3>
   <div class="chips" id="sAddType"></div>
   <label>Số tiền / Сумма</label>
   <input id="amount" type="number" min="0" step="any" inputmode="decimal" class="big" placeholder="0">
@@ -159,6 +278,20 @@ small{color:var(--muted)}
   <label>Ngày / Дата</label><input id="date" type="date">
   <label>Ghi chú / Заметка</label><input id="note" placeholder="(không bắt buộc)">
   <div class="row"><button class="sec" onclick="closeM()">Hủy</button><button id="add">Lưu / Сохранить</button></div>
+</div></div>
+
+<!-- Modal: đổi tiền giữa 2 ví -->
+<div class="modal" id="mXfer"><div class="sheet">
+  <h3 id="mXferTitle">Đổi tiền giữa ví / Обмен валюты</h3>
+  <div class="chips" id="sXDir"></div>
+  <label id="lblXFrom">Số tiền chi ra (RUB ₽) / Отдаёте</label>
+  <input id="xFromAmt" type="number" min="0" step="any" inputmode="decimal" class="big" placeholder="0">
+  <label id="lblXTo">Số tiền nhận về (VND ₫) / Получаете</label>
+  <input id="xToAmt" type="number" min="0" step="any" inputmode="decimal" class="big" placeholder="0">
+  <small id="xRateHint" style="display:block;margin-top:4px"></small>
+  <label>Ngày / Дата</label><input id="xDate" type="date">
+  <label>Ghi chú / Заметка</label><input id="xNote" placeholder="Ví dụ: Đổi tiền mặt / Обмен наличных">
+  <div class="row"><button class="sec" onclick="closeM()">Hủy</button><button id="xSave">Lưu / Сохранить</button></div>
 </div></div>
 
 <!-- Modal: mục tiêu -->
@@ -185,7 +318,9 @@ small{color:var(--muted)}
 
 <script>
 const KEY = 'finance_tx_v1', BKEY = 'finance_budget_v1', GKEY = 'finance_goals_v1', RKEY = 'finance_rec_v1', SKEY = 'finance_settings_v1';
-const CATS = ['Ăn uống', 'Đi lại', 'Học tập', 'Nhà ở', 'Giải trí', 'Khác'];
+const DEF_CATS_OUT = ['Ăn uống', 'Đi lại', 'Học tập', 'Nhà ở', 'Giải trí', 'Khác'];
+const DEF_CATS_IN = ['Học bổng', 'Gia đình gửi', 'Lương / Thưởng', 'Khác'];
+const PIE_COLORS = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b'];
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 let tx = load(KEY, []), budget = load(BKEY, {}), goals = load(GKEY, []), recs = load(RKEY, []), settings = load(SKEY, {});
 const $ = id => document.getElementById(id);
@@ -194,16 +329,22 @@ const sy = cur => cur === 'RUB' ? '₽' : '₫';
 const fmtC = (n, cur) => Number(n).toLocaleString(cur === 'RUB' ? 'ru-RU' : 'vi-VN', { maximumFractionDigits: cur === 'RUB' ? 2 : 0 });
 const fmt = n => fmtC(n, settings.base);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const today = new Date().toISOString().slice(0, 10);
+const _now = new Date();
+const today = new Date(_now.getTime() - _now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const curMonth = today.slice(0, 7);
 let sel = curMonth;
+let chartFocus = curMonth; // Tháng đang xem chi tiết trên biểu đồ 6 tháng
+let editId = null; // ID giao dịch đang sửa (null = thêm mới)
 
-// Chuẩn hóa dữ liệu cũ (VND) sang định dạng mới / миграция старых данных
+// Chuẩn hóa dữ liệu cũ & khởi tạo danh mục tùy chỉnh / миграция старых данных
 function normalize() {
   if (!settings.rate) settings.rate = 340;
+  if (!settings.theme) settings.theme = 'auto';
+  if (!Array.isArray(settings.catsOut) || !settings.catsOut.length) settings.catsOut = [...DEF_CATS_OUT];
+  if (!Array.isArray(settings.catsIn) || !settings.catsIn.length) settings.catsIn = [...DEF_CATS_IN];
   const legacy = !settings.base;
   tx.forEach(t => {
-    if (t.rate === undefined) {
+    if (t.type !== 'xfer' && t.rate === undefined) {
       if (t.cur === 'RUB' && t.orig) t.rate = (t.amount / t.orig) || settings.rate;
       else { t.cur = 'VND'; t.orig = t.amount || 0; t.rate = settings.rate; }
     }
@@ -218,9 +359,38 @@ function normalize() {
 normalize();
 $('rate').value = settings.rate;
 
+// ---- Giao diện Sáng / Tối / Tự động ----
+const THEMES = [['auto', '🖥️ Tự động / Авто'], ['light', '☀️ Sáng / Светлая'], ['dark', '🌙 Tối / Тёмная']];
+function applyTheme() {
+  const th = settings.theme || 'auto';
+  if (th === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', th);
+  $('themeBtn').textContent = th === 'dark' ? '🌙' : th === 'light' ? '☀️' : '🌓';
+  const metaTc = document.querySelector('meta[name="theme-color"]');
+  if (metaTc) {
+    const isDark = th === 'dark' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    metaTc.setAttribute('content', isDark ? '#1d2029' : '#2563eb');
+  }
+  if ($('sTheme')) {
+    $('sTheme').innerHTML = THEMES.map(([v, l]) => `<button class="chip ${th === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('');
+    $('sTheme').querySelectorAll('button').forEach(b => b.onclick = () => {
+      settings.theme = b.dataset.v;
+      save(); applyTheme();
+    });
+  }
+}
+$('themeBtn').onclick = () => {
+  const order = ['auto', 'light', 'dark'];
+  settings.theme = order[(order.indexOf(settings.theme || 'auto') + 1) % order.length];
+  save(); applyTheme();
+};
+applyTheme();
+
+const getCats = type => type === 'in' ? settings.catsIn : settings.catsOut;
+const allCats = () => [...new Set([...settings.catsOut, ...settings.catsIn])];
+
 // Giá trị giao dịch theo tiền tệ thống kê / сумма в валюте статистики
 const val = t => t.cur === settings.base ? t.orig : (settings.base === 'RUB' ? t.orig / t.rate : t.orig * t.rate);
-const toBase = (a, cur) => cur === settings.base ? a : (settings.base === 'RUB' ? a / settings.rate : a * settings.rate);
 const shiftMonth = (m, k) => { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + k, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 
 function save() {
@@ -240,22 +410,211 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   $('t-' + b.dataset.tab).parentElement.scrollTop = 0;
 });
 function openM(id) { $(id).classList.add('show'); }
-function closeM() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('show')); }
+function closeM() {
+  document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
+  editId = null;
+}
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if (e.target === m) closeM(); });
 
 // ---- Nút chọn (chips) ----
-const S = { addType: 'out', addCur: settings.base, addCat: CATS[0], rType: 'out', rCur: settings.base, rCat: CATS[0] };
+const S = { addType: 'out', addCur: settings.base, addCat: settings.catsOut[0], rType: 'out', rCur: settings.base, rCat: settings.catsOut[0], xDir: 'RUB_VND' };
 const CURS = [['RUB', 'RUB ₽'], ['VND', 'VND ₫']];
 const TYPES = [['out', 'Chi / Расход'], ['in', 'Thu / Доход']];
-const OPT = { addType: TYPES, rType: TYPES, addCur: CURS, rCur: CURS, addCat: CATS.map(c => [c, c]), rCat: CATS.map(c => [c, c]) };
-const SEG = { sAddType: 'addType', sAddCur: 'addCur', sAddCat: 'addCat', sRType: 'rType', sRCur: 'rCur', sRCat: 'rCat' };
+const XDIRS = [['RUB_VND', 'RUB ₽ ➔ VND ₫'], ['VND_RUB', 'VND ₫ ➔ RUB ₽']];
+
+function getOpt(key) {
+  if (key === 'addType' || key === 'rType') return TYPES;
+  if (key === 'addCur' || key === 'rCur') return CURS;
+  if (key === 'xDir') return XDIRS;
+  if (key === 'addCat') return getCats(S.addType).map(c => [c, c]);
+  if (key === 'rCat') return getCats(S.rType).map(c => [c, c]);
+  return [];
+}
+
+const SEG = { sAddType: 'addType', sAddCur: 'addCur', sAddCat: 'addCat', sRType: 'rType', sRCur: 'rCur', sRCat: 'rCat', sXDir: 'xDir' };
 function drawSeg(id) {
   const key = SEG[id], isType = key.endsWith('Type');
-  $(id).innerHTML = OPT[key].map(([v, l]) =>
+  const opts = getOpt(key);
+  if (opts.length && !opts.some(([v]) => v === S[key])) S[key] = opts[0][0];
+  $(id).innerHTML = opts.map(([v, l]) =>
     `<button class="chip ${isType ? v : ''} ${S[key] === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('');
-  $(id).querySelectorAll('button').forEach(b => b.onclick = () => { S[key] = b.dataset.v; drawSeg(id); });
+  $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+    S[key] = b.dataset.v;
+    drawSeg(id);
+    if (key === 'addType') { S.addCat = getCats(S.addType)[0]; drawSeg('sAddCat'); }
+    if (key === 'rType') { S.rCat = getCats(S.rType)[0]; drawSeg('sRCat'); }
+    if (key === 'xDir') updateXferLabels();
+  });
 }
 Object.keys(SEG).forEach(drawSeg);
+
+// ---- Quản lý danh mục tùy chỉnh ----
+function renderCatManager() {
+  const renderList = (type, elId) => {
+    const arr = getCats(type);
+    $(elId).innerHTML = arr.map((c, idx) => `
+      <span class="tag"><b>${esc(c)}</b>${arr.length > 1 ? `<button title="Xóa" onclick="delCat('${type}', ${idx})">✕</button>` : ''}</span>
+    `).join('');
+  };
+  renderList('out', 'listCatsOut');
+  renderList('in', 'listCatsIn');
+
+  const prevVal = $('fCat').value || 'all';
+  const cats = allCats();
+  $('fCat').innerHTML = '<option value="all">Danh mục: Tất cả / Все</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('fCat').value = cats.includes(prevVal) ? prevVal : 'all';
+}
+
+function addCat(type) {
+  const inp = $(type === 'out' ? 'newCatOut' : 'newCatIn');
+  const name = inp.value.trim();
+  if (!name) return;
+  const arr = getCats(type);
+  if (arr.some(c => c.toLowerCase() === name.toLowerCase())) {
+    alert('Danh mục này đã tồn tại! / Эта категория уже существует!');
+    return;
+  }
+  arr.push(name);
+  inp.value = '';
+  save();
+  renderCatManager();
+  drawSeg('sAddCat');
+  drawSeg('sRCat');
+  if (type === 'out') buildBudgets();
+  render();
+}
+
+function delCat(type, idx) {
+  const arr = getCats(type);
+  if (arr.length <= 1) return;
+  const removed = arr[idx];
+  if (!confirm(`Xóa danh mục "${removed}"? (Các giao dịch cũ vẫn giữ nguyên tên danh mục này) / Удалить категорию «${removed}»?`)) return;
+  arr.splice(idx, 1);
+  if (type === 'out') delete budget[removed];
+  save();
+  renderCatManager();
+  drawSeg('sAddCat');
+  drawSeg('sRCat');
+  if (type === 'out') buildBudgets();
+  render();
+}
+
+// ---- Bộ lọc tab Giao dịch ----
+['fSearch', 'fType', 'fCat', 'fCur'].forEach(id => {
+  $(id).addEventListener(id === 'fSearch' ? 'input' : 'change', () => render());
+});
+$('fReset').onclick = () => {
+  $('fSearch').value = '';
+  $('fType').value = 'all';
+  $('fCat').value = 'all';
+  $('fCur').value = 'all';
+  render();
+};
+
+// ---- Mở modal Thêm / Sửa giao dịch ----
+function openAdd() {
+  editId = null;
+  $('mAddTitle').textContent = 'Thêm giao dịch / Новая операция';
+  S.addType = 'out';
+  S.addCur = settings.base;
+  S.addCat = getCats('out')[0];
+  $('amount').value = '';
+  $('date').value = today;
+  $('note').value = '';
+  drawSeg('sAddType'); drawSeg('sAddCur'); drawSeg('sAddCat');
+  openM('mAdd');
+}
+
+function editTx(id) {
+  const t = tx.find(x => x.id === id);
+  if (!t) return;
+  if (t.type === 'xfer') {
+    editId = id;
+    $('mXferTitle').textContent = 'Sửa giao dịch đổi tiền / Изменить обмен';
+    S.xDir = `${t.fromCur}_${t.toCur}`;
+    drawSeg('sXDir');
+    updateXferLabels();
+    $('xFromAmt').value = t.fromAmt;
+    $('xToAmt').value = t.toAmt;
+    $('xDate').value = t.date;
+    $('xNote').value = t.note || '';
+    openM('mXfer');
+    return;
+  }
+  editId = id;
+  $('mAddTitle').textContent = 'Sửa giao dịch / Изменить операцию';
+  S.addType = t.type;
+  S.addCur = t.cur;
+  const list = getCats(t.type);
+  S.addCat = list.includes(t.cat) ? t.cat : list[0];
+  $('amount').value = t.orig;
+  $('date').value = t.date;
+  $('note').value = t.note || '';
+  drawSeg('sAddType'); drawSeg('sAddCur'); drawSeg('sAddCat');
+  openM('mAdd');
+}
+
+// ---- Đổi tiền giữa 2 ví (RUB <-> VND) ----
+function updateXferLabels() {
+  const [f, t] = S.xDir.split('_');
+  $('lblXFrom').textContent = `Số tiền chi ra (${f} ${sy(f)}) / Отдаёте`;
+  $('lblXTo').textContent = `Số tiền nhận về (${t} ${sy(t)}) / Получаете`;
+  updateXferHint();
+}
+function updateXferHint() {
+  const [f, t] = S.xDir.split('_');
+  const fa = parseFloat($('xFromAmt').value);
+  const ta = parseFloat($('xToAmt').value);
+  if (fa > 0 && ta > 0) {
+    const impliedRate = f === 'RUB' ? r2(ta / fa) : r2(fa / ta);
+    $('xRateHint').textContent = `Tỷ giá quy đổi thực tế: 1 ₽ = ${fmtC(impliedRate, 'VND')} ₫`;
+  } else {
+    $('xRateHint').textContent = `Tỷ giá mặc định: 1 ₽ = ${fmtC(settings.rate, 'VND')} ₫`;
+  }
+}
+$('xFromAmt').oninput = () => {
+  const [f] = S.xDir.split('_');
+  const fa = parseFloat($('xFromAmt').value);
+  if (fa > 0) {
+    $('xToAmt').value = f === 'RUB' ? Math.round(fa * settings.rate) : r2(fa / settings.rate);
+  }
+  updateXferHint();
+};
+$('xToAmt').oninput = updateXferHint;
+
+function openXfer() {
+  editId = null;
+  $('mXferTitle').textContent = 'Đổi tiền giữa ví / Обмен валюты';
+  S.xDir = 'RUB_VND';
+  drawSeg('sXDir');
+  updateXferLabels();
+  $('xFromAmt').value = '';
+  $('xToAmt').value = '';
+  $('xDate').value = today;
+  $('xNote').value = '';
+  openM('mXfer');
+}
+
+$('xSave').onclick = () => {
+  const fromAmt = parseFloat($('xFromAmt').value);
+  const toAmt = parseFloat($('xToAmt').value);
+  if (!fromAmt || fromAmt <= 0 || !toAmt || toAmt <= 0) return;
+  const [fromCur, toCur] = S.xDir.split('_');
+  const date = $('xDate').value || today;
+  const note = $('xNote').value.trim();
+  const rate = fromCur === 'RUB' ? r2(toAmt / fromAmt) : r2(fromAmt / toAmt);
+
+  if (editId !== null) {
+    const idx = tx.findIndex(x => x.id === editId);
+    if (idx !== -1) tx[idx] = { ...tx[idx], type: 'xfer', fromCur, toCur, fromAmt, toAmt, rate, date, note };
+    editId = null;
+  } else {
+    tx.push({ id: Date.now(), type: 'xfer', fromCur, toCur, fromAmt, toAmt, rate, date, note });
+  }
+  sel = date.slice(0, 7);
+  chartFocus = sel;
+  save(); closeM(); render();
+};
 
 // ---- Tiền tệ thống kê mặc định ----
 function drawBase() {
@@ -276,16 +635,18 @@ drawBase();
 
 // ---- Ngân sách ----
 function buildBudgets() {
-  $('budgets').innerHTML = CATS.map((c, i) =>
-    `<div class="bud"><span>${c}</span><input type="number" min="0" step="any" id="b${i}" placeholder="Giới hạn" value="${budget[c] || ''}"></div>`).join('');
-  CATS.forEach((c, i) => $('b' + i).oninput = e => {
+  const cats = settings.catsOut;
+  $('budgets').innerHTML = cats.map((c, i) =>
+    `<div class="bud"><span title="${esc(c)}">${esc(c)}</span><input type="number" min="0" step="any" id="b${i}" placeholder="Giới hạn" value="${budget[c] || ''}"></div>`).join('');
+  cats.forEach((c, i) => $('b' + i).oninput = e => {
     const v = parseFloat(e.target.value);
     if (v > 0) budget[c] = v; else delete budget[c];
     save(); render();
   });
 }
+renderCatManager();
 buildBudgets();
-$('rate').oninput = e => { const v = parseFloat(e.target.value); if (v > 0) { settings.rate = v; save(); } };
+$('rate').oninput = e => { const v = parseFloat(e.target.value); if (v > 0) { settings.rate = v; save(); render(); } };
 
 // ---- Định kỳ ----
 function applyRecurring() {
@@ -314,13 +675,22 @@ function delRec(id) { recs = recs.filter(r => r.id !== id); save(); render(); }
 function renderRecs() {
   $('recs').innerHTML = recs.map(r => `
     <div class="item">
-      <div>${r.cat}${r.note ? ' · ' + esc(r.note) : ''}<br><small>Ngày ${r.day} hằng tháng / ${r.day}-го числа</small></div>
-      <div><b class="${r.type}">${r.type === 'in' ? '+' : '−'}${fmtC(r.amount, r.cur)} ${sy(r.cur)}</b>
-      <button class="del" onclick="delRec(${r.id})">✕</button></div>
+      <div class="item-info">${esc(r.cat)}${r.note ? ' · ' + esc(r.note) : ''}<br><small>Ngày ${r.day} hằng tháng / ${r.day}-го числа</small></div>
+      <div class="item-act"><b class="${r.type}">${r.type === 'in' ? '+' : '−'}${fmtC(r.amount, r.cur)} ${sy(r.cur)}</b>
+      <button class="icon-btn" onclick="delRec(${r.id})">✕</button></div>
     </div>`).join('') || '<small>Chưa có. Bấm "+ Tạo". / Пока пусто.</small>';
 }
 
-// ---- Biểu đồ ----
+// ---- Biểu đồ cột 6 tháng tương tác ----
+function selectChartMonth(m) {
+  chartFocus = m;
+  renderChart();
+}
+function jumpToMonth(m) {
+  sel = m;
+  chartFocus = m;
+  render();
+}
 function renderChart() {
   const data = [];
   for (let i = 5; i >= 0; i--) {
@@ -331,27 +701,91 @@ function renderChart() {
       o: tx.filter(t => t.type === 'out' && t.date.startsWith(m)).reduce((s, t) => s + val(t), 0)
     });
   }
+  if (!data.some(d => d.m === chartFocus)) chartFocus = sel;
   const max = Math.max(1, ...data.map(d => Math.max(d.i, d.o)));
   $('chart').innerHTML = data.map(d => `
-    <div class="col">
+    <div class="col ${d.m === chartFocus ? 'active' : ''}" onclick="selectChartMonth('${d.m}')">
       <div class="pair">
         <i style="height:${d.i / max * 100}%;background:var(--in)"></i>
         <i style="height:${d.o / max * 100}%;background:var(--out)"></i>
       </div>
       <small>${d.m.slice(5)}/${d.m.slice(2, 4)}</small>
     </div>`).join('');
+
+  const f = data.find(d => d.m === chartFocus) || data[data.length - 1];
+  const diff = f.i - f.o;
+  const s = sy(settings.base);
+  $('chartTip').innerHTML = `
+    <div>
+      <b>Tháng ${f.m.slice(5)}/${f.m.slice(0, 4)}</b>:
+      <span class="in">+${fmt(f.i)}</span> ·
+      <span class="out">−${fmt(f.o)}</span> ·
+      <b class="${diff >= 0 ? 'in' : 'out'}">${diff >= 0 ? '+' : '−'}${fmt(Math.abs(diff))} ${s}</b>
+    </div>
+    ${f.m !== sel ? `<button class="sec" style="padding:4px 9px;font-size:11px" onclick="jumpToMonth('${f.m}')">Xem tháng này ➔</button>` : '<small>Đang xem / Текущий</small>'}
+  `;
+}
+
+// ---- Biểu đồ tròn Donut SVG cơ cấu chi tiêu ----
+function renderDonut(spent, totalOut) {
+  const entries = Object.entries(spent)
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  if (!entries.length || totalOut <= 0) {
+    $('donutArea').innerHTML = '';
+    return;
+  }
+
+  const r = 46, cx = 64, cy = 64;
+  const C = 2 * Math.PI * r;
+  let offset = 0;
+
+  const arcs = entries.map(([cat, v], idx) => {
+    const pct = v / totalOut;
+    const len = pct * C;
+    const color = PIE_COLORS[idx % PIE_COLORS.length];
+    const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"></circle>`;
+    offset += len;
+    return seg;
+  }).join('');
+
+  const legend = entries.map(([cat, v], idx) => {
+    const pct = Math.round(v / totalOut * 100);
+    const color = PIE_COLORS[idx % PIE_COLORS.length];
+    return `<div class="leg-row">
+      <div class="leg-left"><i class="leg-dot" style="background:${color}"></i><span class="leg-name">${esc(cat)}</span></div>
+      <div><b>${pct}%</b> <small>(${fmt(v)})</small></div>
+    </div>`;
+  }).join('');
+
+  $('donutArea').innerHTML = `
+    <div class="donut-wrap">
+      <div class="donut-box">
+        <svg viewBox="0 0 128 128">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--bd)" stroke-width="18"></circle>
+          ${arcs}
+        </svg>
+        <div class="donut-center">
+          <small>Tổng chi</small>
+          <b>${fmt(totalOut)} ${sy(settings.base)}</b>
+        </div>
+      </div>
+      <div class="donut-leg">${legend}</div>
+    </div>
+  `;
 }
 
 // ---- Mục tiêu & dự báo ----
-const net = list => list.reduce((s, t) => s + (t.type === 'in' ? val(t) : -val(t)), 0);
+const net = list => list.filter(t => t.type !== 'xfer').reduce((s, t) => s + (t.type === 'in' ? val(t) : -val(t)), 0);
 function avgSavings() {
   const vals = [];
   for (let i = 1; i <= 3; i++) {
-    const list = tx.filter(t => t.date.startsWith(shiftMonth(curMonth, -i)));
+    const list = tx.filter(t => t.type !== 'xfer' && t.date.startsWith(shiftMonth(curMonth, -i)));
     if (list.length) vals.push(net(list));
   }
   if (!vals.length) {
-    const list = tx.filter(t => t.date.startsWith(curMonth));
+    const list = tx.filter(t => t.type !== 'xfer' && t.date.startsWith(curMonth));
     if (list.length) vals.push(net(list));
   }
   return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
@@ -371,7 +805,7 @@ function renderGoals() {
     const pct = Math.min(100, g.saved / g.target * 100);
     return `<div class="goal">
       <div><b>${esc(g.name)}</b> — ${fmt(g.saved)} / ${fmt(g.target)} ${s} <small>(${Math.round(pct)}%)</small>
-      <button class="del" onclick="delGoal(${g.id})">✕</button></div>
+      <button class="icon-btn" onclick="delGoal(${g.id})">✕</button></div>
       <div class="bar"><i style="width:${pct}%;background:var(--pri)"></i></div>
       <div class="fc">${forecast(g, avg)}</div>
       <div class="row" style="margin-top:0"><input type="number" min="0" step="any" inputmode="decimal" placeholder="Góp thêm (${s})" id="g${g.id}"><button onclick="contrib(${g.id})">+ Góp</button></div>
@@ -393,10 +827,57 @@ $('gAdd').onclick = () => {
   save(); closeM(); renderGoals();
 };
 
+// ---- Tính số dư thực tế theo từng ví RUB & VND ----
+function calcWallets() {
+  let rub = 0, vnd = 0;
+  tx.forEach(t => {
+    if (t.type === 'xfer') {
+      if (t.fromCur === 'RUB') rub -= t.fromAmt; else vnd -= t.fromAmt;
+      if (t.toCur === 'RUB') rub += t.toAmt; else vnd += t.toAmt;
+    } else if (t.type === 'in') {
+      if (t.cur === 'RUB') rub += t.orig; else vnd += t.orig;
+    } else if (t.type === 'out') {
+      if (t.cur === 'RUB') rub -= t.orig; else vnd -= t.orig;
+    }
+  });
+  return { rub: r2(rub), vnd: Math.round(vnd) };
+}
+
+// ---- Cập nhật trạng thái sao lưu ----
+function renderBackupStatus() {
+  const last = settings.lastBackup;
+  $('bakInfo').textContent = last
+    ? `Lần sao lưu gần nhất / Последняя копия: ${last} (${tx.length} giao dịch)`
+    : `Chưa từng xuất file sao lưu (${tx.length} giao dịch). / Копия ещё не создавалась.`;
+
+  let needWarn = false;
+  if (tx.length >= 5) {
+    if (!last) needWarn = true;
+    else {
+      const days = Math.floor((new Date(today) - new Date(last)) / 86400000);
+      if (days >= 7) needWarn = true;
+    }
+  }
+  $('bakBanner').classList.toggle('show', needWarn);
+}
+
 // ---- Render chính ----
 function render() {
   document.querySelectorAll('.cs').forEach(e => e.textContent = sy(settings.base));
   $('mLabel').textContent = sel.slice(5) + '/' + sel.slice(0, 4);
+  renderBackupStatus();
+
+  // Số dư ví
+  const w = calcWallets();
+  $('wRub').textContent = `${fmtC(w.rub, 'RUB')} ₽`;
+  $('wRub').className = w.rub >= 0 ? 'in' : 'out';
+  $('wVnd').textContent = `${fmtC(w.vnd, 'VND')} ₫`;
+  $('wVnd').className = w.vnd >= 0 ? 'in' : 'out';
+  const totalBase = settings.base === 'RUB' ? (w.rub + w.vnd / settings.rate) : (w.vnd + w.rub * settings.rate);
+  $('wTotal').textContent = `${fmt(totalBase)} ${sy(settings.base)}`;
+  $('wTotal').className = totalBase >= 0 ? 'in' : 'out';
+
+  // Tổng hợp tháng chọn (không tính giao dịch đổi tiền nội bộ xfer)
   const cur = tx.filter(t => t.date.startsWith(sel)).sort((a, b) => b.date.localeCompare(a.date));
   const sIn = cur.filter(t => t.type === 'in').reduce((s, t) => s + val(t), 0);
   const sOut = cur.filter(t => t.type === 'out').reduce((s, t) => s + val(t), 0);
@@ -405,9 +886,13 @@ function render() {
   $('sBal').textContent = fmt(sIn - sOut);
   $('sBal').className = sIn - sOut >= 0 ? 'in' : 'out';
 
+  // Thống kê chi theo danh mục + Donut SVG
   const spent = {};
   cur.filter(t => t.type === 'out').forEach(t => spent[t.cat] = (spent[t.cat] || 0) + val(t));
-  const rows = CATS.filter(c => spent[c] || budget[c]).map(c => {
+  renderDonut(spent, sOut);
+
+  const displayCats = [...new Set([...settings.catsOut, ...Object.keys(spent)])];
+  const rows = displayCats.filter(c => spent[c] || budget[c]).map(c => {
     const v = spent[c] || 0, lim = budget[c];
     let pct, color = 'var(--out)', label = fmt(v);
     if (lim) {
@@ -417,43 +902,113 @@ function render() {
     } else {
       pct = sOut ? v / sOut * 100 : 0;
     }
-    return `<div>${c} — ${label}</div><div class="bar"><i style="width:${Math.min(pct, 100)}%;background:${color}"></i></div>`;
+    return `<div>${esc(c)} — ${label}</div><div class="bar"><i style="width:${Math.min(pct, 100)}%;background:${color}"></i></div>`;
   });
   $('cats').innerHTML = rows.join('') || '<small>Chưa có khoản chi. / Расходов нет.</small>';
 
-  $('list').innerHTML = cur.map(t => `
-    <div class="item">
-      <div>${t.cat}${t.recId ? ' 🔁' : ''}<br><small>${t.date}${t.note ? ' · ' + esc(t.note) : ''}</small></div>
-      <div><b class="${t.type}">${t.type === 'in' ? '+' : '−'}${fmt(val(t))} ${sy(settings.base)}</b>${t.cur !== settings.base ? ` <small>(${fmtC(t.orig, t.cur)} ${sy(t.cur)})</small>` : ''}
-      <button class="del" onclick="del(${t.id})">✕</button></div>
-    </div>`).join('') || '<small>Chưa có giao dịch. Bấm nút + ở góc phải. / Нажмите + справа.</small>';
+  // Lọc danh sách giao dịch trong tháng đang chọn
+  const q = $('fSearch').value.trim().toLowerCase();
+  const ft = $('fType').value;
+  const fc = $('fCat').value;
+  const fcur = $('fCur').value;
+  const isFiltered = q !== '' || ft !== 'all' || fc !== 'all' || fcur !== 'all';
+  $('fReset').style.display = isFiltered ? 'inline-block' : 'none';
+
+  const filtered = cur.filter(t => {
+    if (ft !== 'all' && t.type !== ft) return false;
+    if (fc !== 'all') {
+      if (t.type === 'xfer' || t.cat !== fc) return false;
+    }
+    if (fcur !== 'all') {
+      if (t.type === 'xfer') {
+        if (t.fromCur !== fcur && t.toCur !== fcur) return false;
+      } else if (t.cur !== fcur) return false;
+    }
+    if (q) {
+      const hay = `${t.note || ''} ${t.cat || ''} ${t.type === 'xfer' ? 'đổi tiền обмен' : ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const fIn = filtered.filter(t => t.type === 'in').reduce((s, t) => s + val(t), 0);
+  const fOut = filtered.filter(t => t.type === 'out').reduce((s, t) => s + val(t), 0);
+  $('fMeta').innerHTML = `<span>Hiển thị / Показано: <b>${filtered.length}</b>/${cur.length}</span>` +
+    `<span><b class="in">+${fmt(fIn)}</b> · <b class="out">−${fmt(fOut)}</b> ${sy(settings.base)}</span>`;
+
+  $('list').innerHTML = filtered.map(t => {
+    if (t.type === 'xfer') {
+      return `<div class="item">
+        <div class="item-info">⇄ Đổi tiền / Обмен (${t.fromCur} ➔ ${t.toCur})<br><small>${t.date}${t.note ? ' · ' + esc(t.note) : ''}</small></div>
+        <div class="item-act">
+          <div>
+            <b class="xfer">${fmtC(t.fromAmt, t.fromCur)} ${sy(t.fromCur)} ➔ ${fmtC(t.toAmt, t.toCur)} ${sy(t.toCur)}</b>
+            <br><small>1 ₽ = ${fmtC(t.rate, 'VND')} ₫</small>
+          </div>
+          <button class="icon-btn" title="Sửa / Изменить" onclick="editTx(${t.id})">✎</button>
+          <button class="icon-btn" title="Xóa / Удалить" onclick="del(${t.id})">✕</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="item">
+      <div class="item-info">${esc(t.cat)}${t.recId ? ' 🔁' : ''}<br><small>${t.date}${t.note ? ' · ' + esc(t.note) : ''}</small></div>
+      <div class="item-act">
+        <div>
+          <b class="${t.type}">${t.type === 'in' ? '+' : '−'}${fmt(val(t))} ${sy(settings.base)}</b>
+          ${t.cur !== settings.base ? `<br><small>(${fmtC(t.orig, t.cur)} ${sy(t.cur)})</small>` : ''}
+        </div>
+        <button class="icon-btn" title="Sửa / Изменить" onclick="editTx(${t.id})">✎</button>
+        <button class="icon-btn" title="Xóa / Удалить" onclick="del(${t.id})">✕</button>
+      </div>
+    </div>`;
+  }).join('') || (cur.length ? '<small>Không tìm thấy giao dịch phù hợp. / Ничего не найдено.</small>' : '<small>Chưa có giao dịch. Bấm nút + ở góc phải. / Нажмите + справа.</small>');
 
   renderChart(); renderGoals(); renderRecs();
 }
-function del(id) { tx = tx.filter(t => t.id !== id); save(); render(); }
+function del(id) {
+  if (!confirm('Xóa giao dịch này? / Удалить эту операцию?')) return;
+  tx = tx.filter(t => t.id !== id);
+  save(); render();
+}
 
-$('prev').onclick = () => { sel = shiftMonth(sel, -1); render(); };
-$('next').onclick = () => { sel = shiftMonth(sel, 1); render(); };
+$('prev').onclick = () => { sel = shiftMonth(sel, -1); chartFocus = sel; render(); };
+$('next').onclick = () => { sel = shiftMonth(sel, 1); chartFocus = sel; render(); };
 
-// ---- Thêm giao dịch ----
+// ---- Lưu Thêm mới hoặc Cập nhật giao dịch ----
 $('date').value = today;
 $('add').onclick = () => {
   const raw = parseFloat($('amount').value);
   if (!raw || raw <= 0) return;
   const date = $('date').value || today;
-  const t = { id: Date.now(), type: S.addType, cur: S.addCur, orig: raw, rate: settings.rate, cat: S.addCat, date, note: $('note').value.trim() };
-  tx.push(t);
+  const note = $('note').value.trim();
+
+  if (editId !== null) {
+    const idx = tx.findIndex(x => x.id === editId);
+    if (idx !== -1) {
+      tx[idx] = { ...tx[idx], type: S.addType, cur: S.addCur, orig: raw, cat: S.addCat, date, note };
+    }
+    editId = null;
+  } else {
+    const t = { id: Date.now(), type: S.addType, cur: S.addCur, orig: raw, rate: settings.rate, cat: S.addCat, date, note };
+    tx.push(t);
+    if (t.type === 'out' && budget[t.cat]) {
+      const m = date.slice(0, 7);
+      const total = tx.filter(x => x.type === 'out' && x.cat === t.cat && x.date.startsWith(m)).reduce((s, x) => s + val(x), 0);
+      if (total > budget[t.cat]) alert(`⚠ "${t.cat}" đã vượt ngân sách!\nКатегория «${t.cat}» превысила лимит!`);
+    }
+  }
+
   $('amount').value = ''; $('note').value = '';
   sel = date.slice(0, 7);
+  chartFocus = sel;
   save(); closeM(); render();
-  if (t.type === 'out' && budget[t.cat]) {
-    const total = tx.filter(x => x.type === 'out' && x.cat === t.cat && x.date.startsWith(sel)).reduce((s, x) => s + val(x), 0);
-    if (total > budget[t.cat]) alert(`⚠ "${t.cat}" đã vượt ngân sách!\nКатегория «${t.cat}» превысила лимит!`);
-  }
 };
 
-// ---- Sao lưu ----
-$('exp').onclick = async () => {
+// ---- Sao lưu & Khôi phục an toàn ----
+async function exportJson() {
+  settings.lastBackup = today;
+  save();
+  renderBackupStatus();
   const json = JSON.stringify({ tx, budget, goals, recs, settings }, null, 2);
   try {
     if (window.claude && window.claude.use) {
@@ -467,7 +1022,8 @@ $('exp').onclick = async () => {
   a.download = 'tai-chinh-' + today + '.json';
   a.click();
   URL.revokeObjectURL(a.href);
-};
+}
+$('exp').onclick = exportJson;
 $('impBtn').onclick = () => $('imp').click();
 $('imp').onchange = e => {
   const f = e.target.files[0];
@@ -477,12 +1033,15 @@ $('imp').onchange = e => {
     try {
       const d = JSON.parse(r.result);
       if (!Array.isArray(d.tx)) throw 0;
-      if (!confirm('Ghi đè dữ liệu hiện tại? / Заменить текущие данные?')) return;
-      tx = d.tx; budget = d.budget || {}; goals = d.goals || []; recs = d.recs || []; settings = d.settings || {};
+      const validTx = d.tx.filter(x => x && typeof x === 'object' && x.date && (x.type === 'xfer' || x.orig > 0 || x.amount > 0));
+      if (!confirm(`Tìm thấy ${validTx.length} giao dịch hợp lệ. Ghi đè dữ liệu hiện tại? / Найдено ${validTx.length} операций. Заменить текущие данные?`)) return;
+      tx = validTx; budget = d.budget || {}; goals = d.goals || []; recs = d.recs || []; settings = d.settings || {};
       normalize();
+      applyTheme();
       S.addCur = settings.base; S.rCur = settings.base;
+      S.addCat = getCats(S.addType)[0]; S.rCat = getCats(S.rType)[0];
       $('rate').value = settings.rate;
-      save(); drawSeg('sAddCur'); drawSeg('sRCur'); drawBase(); buildBudgets(); render();
+      save(); renderCatManager(); drawSeg('sAddCur'); drawSeg('sRCur'); drawSeg('sAddCat'); drawSeg('sRCat'); drawBase(); buildBudgets(); render();
     } catch (err) { alert('File không hợp lệ / Неверный файл'); }
   };
   r.readAsText(f);

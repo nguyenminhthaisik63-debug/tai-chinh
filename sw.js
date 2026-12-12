@@ -1,5 +1,5 @@
 // Đổi số phiên bản mỗi khi cập nhật index.html để máy tải bản mới
-const CACHE = 'tai-chinh-v2';
+const CACHE = 'tai-chinh-v3';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
