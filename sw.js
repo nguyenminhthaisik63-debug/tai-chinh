@@ -1,5 +1,5 @@
-// Phiên bản v6: Ưu tiên tải mới từ mạng cho HTML để luôn nhận giao diện mới ngay lập tức, mất mạng tự dùng bản offline
-const CACHE = 'tai-chinh-v6';
+// Phiên bản v7: Network-First cho HTML để luôn nhận bản mới ngay lập tức, bỏ qua API GitHub
+const CACHE = 'tai-chinh-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -22,6 +22,10 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const req = e.request;
   const url = new URL(req.url);
+
+  // Không can thiệp vào các yêu cầu đồng bộ tới GitHub API
+  if (url.origin !== self.location.origin) return;
+
   const isHtml = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
 
   // HTML / trang chính: Network-First (có mạng lấy bản mới nhất ngay, mất mạng dùng cache)
@@ -38,7 +42,7 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Tài nguyên tĩnh (icon, manifest): Cache-First kèm cập nhật nền
+  // Tài nguyên tĩnh (icon, manifest): Cache-First
   e.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(res => {
       const copy = res.clone();

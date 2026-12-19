@@ -75,6 +75,32 @@ small{color:var(--muted)}
 .debt-hist{margin-top:6px;padding:6px 8px;background:var(--bg);border-radius:8px;font-size:11px;color:var(--muted)}
 .chk-row{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:8px 10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;font-size:12px;cursor:pointer}
 .chk-row input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--pri)}
+/* Mẫu nhập nhanh 1 chạm (Quick Templates) */
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px;margin-top:8px}
+.tpl-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border-radius:11px;background:var(--bg);color:var(--text);border:1px solid var(--bd);text-align:left;transition:transform .1s,border-color .15s}
+.tpl-btn:active{transform:scale(.97)}
+.tpl-btn.editing{border-style:dashed;border-color:var(--pri)}
+.tpl-top{display:flex;justify-content:space-between;align-items:center;width:100%;gap:4px;font-size:13px;font-weight:600}
+.tpl-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpl-amt{font-size:13px;font-weight:700}
+.tpl-sub{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+/* Toast thông báo & Hoàn tác */
+.toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0));transform:translateX(-50%) translateY(18px);background:var(--text);color:var(--card);padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px;z-index:30;font-size:13px;max-width:calc(100% - 24px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.toast button{background:var(--pri);color:#fff;padding:5px 10px;font-size:12px;border-radius:8px;flex:none}
+/* Đồng bộ GitHub */
+.sync-btn{background:var(--bg);color:var(--text);border:1px solid var(--bd);padding:7px 9px;border-radius:10px;font-size:13px;line-height:1;display:inline-flex;align-items:center;gap:3px}
+.sync-btn.ok{border-color:var(--in);color:var(--in)}
+.sync-btn.err{border-color:var(--out);color:var(--out)}
+.sync-btn.busy{border-color:var(--pri);color:var(--pri)}
+.gh-row{display:flex;gap:6px;align-items:center;margin-top:6px}
+.gh-row input{flex:1;min-width:0}
+.gh-row button{flex:none;padding:9px 11px}
+.gh-status{margin-top:8px;padding:8px 10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;font-size:12px;line-height:1.4;word-break:break-word}
+details.gh-help{margin-top:8px;font-size:12px;color:var(--muted)}
+details.gh-help summary{cursor:pointer;font-weight:600;color:var(--pri)}
+details.gh-help ol{margin:6px 0 0;padding-left:18px}
+details.gh-help li{margin-bottom:3px}
 /* Tổng kết theo tuần */
 .wnav{display:flex;align-items:center;gap:4px}
 .wnav button{padding:4px 8px;font-size:12px;border-radius:8px}
@@ -136,9 +162,10 @@ small{color:var(--muted)}
 </head>
 <body>
 <header>
-  <b title="Phiên bản v6">💰 Tài chính / Финансы</b>
+  <b title="Phiên bản v7">💰 Tài chính / Финансы</b>
   <div class="hdr-right">
     <div class="mnav"><button class="sec" style="padding:6px 9px" id="prev">◀</button><span id="mLabel"></span><button class="sec" style="padding:6px 9px" id="next">▶</button></div>
+    <button class="sync-btn" id="syncBtn" title="Đồng bộ GitHub / Синхронизация">☁️</button>
     <button class="theme-btn" id="themeBtn" title="Đổi giao diện Sáng/Tối / Сменить тему">🌓</button>
   </div>
 </header>
@@ -175,6 +202,18 @@ small{color:var(--muted)}
         <div class="wbox"><small>Người nợ tôi / Мне должны</small><b class="in" id="hOwed">0</b></div>
         <div class="wbox"><small>Tôi đang nợ / Я должен</small><b class="out" id="hOwe">0</b></div>
       </div>
+    </div>
+
+    <!-- Mẫu nhập nhanh 1 chạm -->
+    <div class="card">
+      <div class="head">
+        <b>⚡ Nhập nhanh 1 chạm / Быстрый ввод</b>
+        <div style="display:flex;gap:5px">
+          <button class="sec" id="tplEditBtn" style="padding:5px 9px;font-size:12px" onclick="toggleTplEdit()">✎ Sửa</button>
+          <button style="padding:5px 10px;font-size:12px" onclick="openTpl()">+ Mẫu</button>
+        </div>
+      </div>
+      <div class="tpl-grid" id="tplGrid"></div>
     </div>
 
     <!-- Thu chi tháng chọn -->
@@ -306,6 +345,43 @@ small{color:var(--muted)}
       <b>🎨 Giao diện / Тема оформления</b>
       <div class="chips" id="sTheme"></div>
     </div>
+    <div class="card" id="ghSyncCard">
+      <b>☁️ Đồng bộ điện thoại ↔ máy tính (GitHub ghp_) / Синхронизация GitHub</b>
+      <small style="display:block;margin-top:4px">Dùng mã GitHub Token (<code>ghp_...</code>) để đồng bộ tự động qua Private Gist. Mã token chỉ lưu trên máy, không bao giờ tải lên mạng. / Синхронизация через приватный Gist; токен хранится только локально.</small>
+      <div class="gh-row">
+        <input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="Dán mã ghp_... hoặc github_pat_...">
+        <button class="sec" type="button" id="ghToggleVis" title="Hiện / Ẩn mã">👁️</button>
+      </div>
+      <div class="gh-row">
+        <input id="ghGistId" autocomplete="off" spellcheck="false" placeholder="Gist ID (để trống để tự tìm hoặc tự tạo)">
+        <button class="sec" type="button" id="ghCopyId" title="Sao chép Gist ID">📋</button>
+      </div>
+      <label class="chk-row" style="margin-top:8px">
+        <input type="checkbox" id="ghAutoPush">
+        <span>Tự động đẩy lên GitHub sau khi thay đổi / Автоотправка при изменениях</span>
+      </label>
+      <label class="chk-row" style="margin-top:6px">
+        <input type="checkbox" id="ghAutoPull">
+        <span>Tự kiểm tra & tải bản mới khi mở ứng dụng / Автозагрузка при открытии</span>
+      </label>
+      <div class="row">
+        <button class="sec" id="ghTestBtn">🔍 Kiểm tra / Тест</button>
+        <button id="ghPushBtn">⬆️ Đẩy lên / Отправить</button>
+        <button class="sec" id="ghPullBtn">⬇️ Tải về / Загрузить</button>
+      </div>
+      <div class="gh-status" id="ghStatus">Chưa cấu hình đồng bộ GitHub. / Синхронизация не настроена.</div>
+      <div style="margin-top:6px;display:flex;justify-content:flex-end">
+        <button class="sec" id="ghClearBtn" style="padding:5px 10px;font-size:12px">🗑️ Ngắt kết nối / Сбросить</button>
+      </div>
+      <details class="gh-help">
+        <summary>📖 Cách lấy mã ghp_ trên GitHub (3 bước) / Как получить токен</summary>
+        <ol>
+          <li>Vào <b>GitHub ➔ Settings ➔ Developer settings ➔ Personal access tokens ➔ Tokens (classic)</b>.</li>
+          <li>Bấm <b>Generate new token (classic)</b>, chọn thời hạn và tick duy nhất ô <b><code>gist</code></b>.</li>
+          <li>Sao chép mã <b><code>ghp_...</code></b> dán vào cả điện thoại và máy tính (Gist ID tự nhận diện file <code>tai-chinh-sync-v1.json</code>, không xung đột với app khác).</li>
+        </ol>
+      </details>
+    </div>
     <div class="card">
       <b>💱 Tiền tệ thống kê mặc định / Валюта по умолчанию</b>
       <div class="chips" id="sBase"></div>
@@ -351,7 +427,7 @@ small{color:var(--muted)}
       <small id="bakInfo" style="display:block;margin-top:6px"></small>
     </div>
     <div class="card">
-      <b>🔄 Cập nhật ứng dụng / Обновление (v6)</b>
+      <b>🔄 Cập nhật ứng dụng / Обновление (v7)</b>
       <div class="row">
         <button class="sec" onclick="forceRefreshApp()">Tải lại bản mới nhất / Обновить кэш</button>
       </div>
@@ -458,13 +534,52 @@ small{color:var(--muted)}
   <div class="row"><button class="sec" onclick="closeM()">Hủy</button><button id="rAdd">Tạo / Создать</button></div>
 </div></div>
 
+<!-- Modal: mẫu nhập nhanh 1 chạm -->
+<div class="modal" id="mTpl"><div class="sheet">
+  <h3 id="mTplTitle">Mẫu nhập nhanh mới / Новый шаблон</h3>
+  <div class="chips" id="sTplType"></div>
+  <label>Biểu tượng / Иконка</label>
+  <div class="chips" id="sTplIcon"></div>
+  <label>Tên mẫu / Название шаблона</label>
+  <input id="tName" placeholder="Ví dụ: Canteen, Metro, Siêu thị...">
+  <label>Số tiền / Сумма</label>
+  <input id="tAmount" type="number" min="0" step="any" inputmode="decimal" class="big" placeholder="0">
+  <div class="chips" id="sTplCur"></div>
+  <label>Danh mục / Категория</label>
+  <div class="chips" id="sTplCat"></div>
+  <label>Ghi chú mặc định / Заметка (tùy chọn)</label>
+  <input id="tNote" placeholder="Để trống sẽ lấy tên mẫu">
+  <div class="row">
+    <button class="sec" id="tDelBtn" style="display:none;color:var(--out)" onclick="delTpl()">✕ Xóa</button>
+    <button class="sec" onclick="closeM()">Hủy</button>
+    <button id="tSave">Lưu / Сохранить</button>
+  </div>
+</div></div>
+
+<!-- Toast thông báo nhanh -->
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastAct" style="display:none"></button></div>
+
 <script>
-const KEY = 'finance_tx_v1', BKEY = 'finance_budget_v1', GKEY = 'finance_goals_v1', RKEY = 'finance_rec_v1', DKEY = 'finance_debts_v1', SKEY = 'finance_settings_v1';
+const KEY = 'finance_tx_v1', BKEY = 'finance_budget_v1', GKEY = 'finance_goals_v1', RKEY = 'finance_rec_v1', DKEY = 'finance_debts_v1', TKEY = 'finance_tpl_v1', SKEY = 'finance_settings_v1', GH_KEY = 'finance_gh_sync_v1';
 const DEF_CATS_OUT = ['Ăn uống', 'Đi lại', 'Học tập', 'Nhà ở', 'Giải trí', 'Khác'];
 const DEF_CATS_IN = ['Học bổng', 'Gia đình gửi', 'Lương / Thưởng', 'Khác'];
 const PIE_COLORS = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b'];
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-let tx = load(KEY, []), budget = load(BKEY, {}), goals = load(GKEY, []), recs = load(RKEY, []), debts = load(DKEY, []), settings = load(SKEY, {});
+const DEF_TPLS = [
+  { id: 1, icon: '🍜', name: 'Ăn trưa', type: 'out', cur: 'RUB', amount: 250, cat: 'Ăn uống', note: 'Ăn trưa' },
+  { id: 2, icon: '🚇', name: 'Metro / Bus', type: 'out', cur: 'RUB', amount: 65, cat: 'Đi lại', note: 'Đi lại' },
+  { id: 3, icon: '🛒', name: 'Siêu thị', type: 'out', cur: 'RUB', amount: 500, cat: 'Ăn uống', note: 'Mua đồ siêu thị' }
+];
+const loadTemplates = () => {
+  try {
+    const raw = localStorage.getItem(TKEY);
+    if (raw === null) return DEF_TPLS.map(x => ({ ...x }));
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) { return DEF_TPLS.map(x => ({ ...x })); }
+};
+let tx = load(KEY, []), budget = load(BKEY, {}), goals = load(GKEY, []), recs = load(RKEY, []), debts = load(DKEY, []), templates = loadTemplates(), settings = load(SKEY, {});
+let ghCfg = load(GH_KEY, { token: '', gistId: '', autoPush: true, autoPull: true, lastSync: '', lastUser: '', dirty: false });
 const $ = id => document.getElementById(id);
 const r2 = n => Math.round(n * 100) / 100;
 const sy = cur => cur === 'RUB' ? '₽' : '₫';
@@ -490,6 +605,11 @@ let editId = null;      // ID giao dịch đang sửa
 let editDebtId = null;  // ID khoản nợ đang sửa
 let payDebtId = null;   // ID khoản nợ đang thanh toán
 let debtFilter = 'active'; // active | owed | owe | done
+let editTplId = null;     // ID mẫu nhập nhanh đang sửa
+let tplEditMode = false;  // Chế độ sửa danh sách mẫu nhập nhanh
+let toastTimer = null;
+let ghPushTimer = null;
+let ghBusy = false;
 
 // Chuẩn hóa dữ liệu cũ & khởi tạo danh mục tùy chỉnh / миграция старых данных
 function normalize() {
@@ -498,6 +618,12 @@ function normalize() {
   if (!Array.isArray(settings.catsOut) || !settings.catsOut.length) settings.catsOut = [...DEF_CATS_OUT];
   if (!Array.isArray(settings.catsIn) || !settings.catsIn.length) settings.catsIn = [...DEF_CATS_IN];
   if (!Array.isArray(debts)) debts = [];
+  if (!Array.isArray(templates)) templates = [];
+  templates.forEach(t => {
+    if (!t.icon) t.icon = '⚡';
+    if (!t.type) t.type = 'out';
+    if (!t.cur) t.cur = settings.base || 'RUB';
+  });
   debts.forEach(d => {
     if (!d.cur) d.cur = settings.base || 'RUB';
     if (!d.rate) d.rate = settings.rate;
@@ -558,15 +684,28 @@ const toBaseAmt = (amt, cur, rate) => cur === settings.base ? amt : (settings.ba
 const val = t => toBaseAmt(t.orig, t.cur, t.rate);
 const shiftMonth = (m, k) => { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + k, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 
-function save() {
+function saveGhCfg() {
+  try { localStorage.setItem(GH_KEY, JSON.stringify(ghCfg)); } catch (e) {}
+}
+
+function save(touch = true) {
+  if (touch) {
+    settings.updatedAt = new Date().toISOString();
+    if (ghCfg && ghCfg.token) {
+      ghCfg.dirty = true;
+      saveGhCfg();
+    }
+  }
   try {
     localStorage.setItem(KEY, JSON.stringify(tx));
     localStorage.setItem(BKEY, JSON.stringify(budget));
     localStorage.setItem(GKEY, JSON.stringify(goals));
     localStorage.setItem(RKEY, JSON.stringify(recs));
     localStorage.setItem(DKEY, JSON.stringify(debts));
+    localStorage.setItem(TKEY, JSON.stringify(templates));
     localStorage.setItem(SKEY, JSON.stringify(settings));
   } catch (e) {}
+  if (touch && typeof scheduleAutoPush === 'function') scheduleAutoPush();
 }
 
 // ---- Tabs & modals ----
@@ -584,6 +723,7 @@ function closeM() {
   editId = null;
   editDebtId = null;
   payDebtId = null;
+  editTplId = null;
 }
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if (e.target === m) closeM(); });
 
@@ -591,6 +731,7 @@ document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if (e.target
 const S = {
   addType: 'out', addCur: settings.base, addCat: settings.catsOut[0],
   rType: 'out', rCur: settings.base, rCat: settings.catsOut[0],
+  tplType: 'out', tplCur: settings.base, tplCat: settings.catsOut[0], tplIcon: '🍜',
   xDir: 'RUB_VND',
   debtDir: 'owed', debtCur: settings.base
 };
@@ -598,20 +739,24 @@ const CURS = [['RUB', 'RUB ₽'], ['VND', 'VND ₫']];
 const TYPES = [['out', 'Chi / Расход'], ['in', 'Thu / Доход']];
 const XDIRS = [['RUB_VND', 'RUB ₽ ➔ VND ₫'], ['VND_RUB', 'VND ₫ ➔ RUB ₽']];
 const DDIRS = [['owed', 'Người nợ tôi / Мне должны'], ['owe', 'Tôi đang nợ / Я должен']];
+const TPL_ICONS = ['🍜', '☕', '🚇', '🛒', '📚', '🏠', '🎮', '💊', '💼', '⚡'].map(i => [i, i]);
 
 function getOpt(key) {
-  if (key === 'addType' || key === 'rType') return TYPES;
-  if (key === 'addCur' || key === 'rCur' || key === 'debtCur') return CURS;
+  if (key === 'addType' || key === 'rType' || key === 'tplType') return TYPES;
+  if (key === 'addCur' || key === 'rCur' || key === 'debtCur' || key === 'tplCur') return CURS;
   if (key === 'xDir') return XDIRS;
   if (key === 'debtDir') return DDIRS;
+  if (key === 'tplIcon') return TPL_ICONS;
   if (key === 'addCat') return getCats(S.addType).map(c => [c, c]);
   if (key === 'rCat') return getCats(S.rType).map(c => [c, c]);
+  if (key === 'tplCat') return getCats(S.tplType).map(c => [c, c]);
   return [];
 }
 
 const SEG = {
   sAddType: 'addType', sAddCur: 'addCur', sAddCat: 'addCat',
   sRType: 'rType', sRCur: 'rCur', sRCat: 'rCat',
+  sTplType: 'tplType', sTplCur: 'tplCur', sTplCat: 'tplCat', sTplIcon: 'tplIcon',
   sXDir: 'xDir', sDebtDir: 'debtDir', sDebtCur: 'debtCur'
 };
 function drawSeg(id) {
@@ -629,11 +774,501 @@ function drawSeg(id) {
     drawSeg(id);
     if (key === 'addType') { S.addCat = getCats(S.addType)[0]; drawSeg('sAddCat'); }
     if (key === 'rType') { S.rCat = getCats(S.rType)[0]; drawSeg('sRCat'); }
+    if (key === 'tplType') { S.tplCat = getCats(S.tplType)[0]; drawSeg('sTplCat'); }
     if (key === 'xDir') updateXferLabels();
     if (key === 'debtDir' || key === 'debtCur') updateDebtSyncHint();
   });
 }
 Object.keys(SEG).forEach(drawSeg);
+
+// ---- Thông báo nhanh (Toast) & Hoàn tác ----
+function showToast(msg, actLabel = '', actFn = null, ms = 4500) {
+  const el = $('toast');
+  $('toastMsg').textContent = msg;
+  const btn = $('toastAct');
+  if (actLabel && actFn) {
+    btn.textContent = actLabel;
+    btn.style.display = 'inline-block';
+    btn.onclick = () => { el.classList.remove('show'); actFn(); };
+  } else {
+    btn.style.display = 'none';
+    btn.onclick = null;
+  }
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+// ---- Mẫu nhập nhanh 1 chạm (Quick Templates) ----
+function toggleTplEdit() {
+  tplEditMode = !tplEditMode;
+  $('tplEditBtn').classList.toggle('on', tplEditMode);
+  $('tplEditBtn').style.background = tplEditMode ? 'var(--pri)' : '';
+  $('tplEditBtn').style.color = tplEditMode ? '#fff' : '';
+  $('tplEditBtn').textContent = tplEditMode ? '✓ Xong' : '✎ Sửa';
+  renderTemplates();
+}
+
+function openTpl(id = null) {
+  editTplId = id;
+  if (id !== null) {
+    const t = templates.find(x => x.id === id);
+    if (!t) return;
+    $('mTplTitle').textContent = 'Sửa mẫu nhập nhanh / Изменить шаблон';
+    S.tplType = t.type;
+    S.tplCur = t.cur;
+    S.tplIcon = t.icon || '⚡';
+    const list = getCats(t.type);
+    S.tplCat = list.includes(t.cat) ? t.cat : list[0];
+    $('tName').value = t.name;
+    $('tAmount').value = t.amount;
+    $('tNote').value = t.note || '';
+    $('tDelBtn').style.display = 'inline-block';
+  } else {
+    $('mTplTitle').textContent = 'Mẫu nhập nhanh mới / Новый шаблон';
+    S.tplType = 'out';
+    S.tplCur = settings.base;
+    S.tplIcon = '🍜';
+    S.tplCat = getCats('out')[0];
+    $('tName').value = '';
+    $('tAmount').value = '';
+    $('tNote').value = '';
+    $('tDelBtn').style.display = 'none';
+  }
+  drawSeg('sTplType'); drawSeg('sTplIcon'); drawSeg('sTplCur'); drawSeg('sTplCat');
+  openM('mTpl');
+}
+
+$('tSave').onclick = () => {
+  const name = $('tName').value.trim();
+  const amount = parseFloat($('tAmount').value);
+  if (!name || !amount || amount <= 0) {
+    alert('Vui lòng nhập tên mẫu và số tiền hợp lệ! / Укажите название и сумму!');
+    return;
+  }
+  const note = $('tNote').value.trim();
+  if (editTplId !== null) {
+    const idx = templates.findIndex(x => x.id === editTplId);
+    if (idx !== -1) {
+      templates[idx] = { ...templates[idx], icon: S.tplIcon, name, type: S.tplType, cur: S.tplCur, amount, cat: S.tplCat, note };
+    }
+    editTplId = null;
+  } else {
+    templates.push({ id: Date.now(), icon: S.tplIcon, name, type: S.tplType, cur: S.tplCur, amount, cat: S.tplCat, note });
+  }
+  save(); closeM(); render();
+};
+
+function delTpl() {
+  if (editTplId === null) return;
+  if (!confirm('Xóa mẫu nhập nhanh này? / Удалить этот шаблон?')) return;
+  templates = templates.filter(x => x.id !== editTplId);
+  editTplId = null;
+  save(); closeM(); render();
+}
+
+function useTpl(id) {
+  if (tplEditMode) { openTpl(id); return; }
+  const tpl = templates.find(x => x.id === id);
+  if (!tpl) return;
+  const newTx = {
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    type: tpl.type,
+    cur: tpl.cur,
+    orig: tpl.amount,
+    rate: settings.rate,
+    cat: tpl.cat,
+    date: today,
+    note: tpl.note || tpl.name
+  };
+  tx.push(newTx);
+  sel = curMonth;
+  chartFocus = curMonth;
+  selWeek = curWeekStart;
+  weekDayFocus = today;
+  save(); render();
+
+  const sign = newTx.type === 'in' ? '+' : '−';
+  showToast(
+    `✓ ${tpl.icon || '⚡'} ${tpl.name}: ${sign}${fmtC(newTx.orig, newTx.cur)} ${sy(newTx.cur)}`,
+    'Hoàn tác / Отмена',
+    () => {
+      tx = tx.filter(x => x.id !== newTx.id);
+      save(); render();
+      showToast('↺ Đã hoàn tác giao dịch vừa nhập. / Отменено.', '', null, 2200);
+    },
+    5500
+  );
+
+  // Kiểm tra vượt ngân sách tháng / tuần
+  if (newTx.type === 'out' && budget[newTx.cat]) {
+    const total = tx.filter(x => x.type === 'out' && x.cat === newTx.cat && x.date.startsWith(curMonth)).reduce((s, x) => s + val(x), 0);
+    if (total > budget[newTx.cat]) alert(`⚠ "${newTx.cat}" đã vượt ngân sách tháng!\nКатегория «${newTx.cat}» превысила месячный лимит!`);
+  }
+  if (newTx.type === 'out' && settings.weekBudget > 0) {
+    const we = addDays(curWeekStart, 6);
+    const wTot = tx.filter(x => x.type === 'out' && x.date >= curWeekStart && x.date <= we).reduce((s, x) => s + val(x), 0);
+    if (wTot > settings.weekBudget) alert(`⚠ Chi tiêu tuần (${fmtDM(curWeekStart)}–${fmtDM(we)}) đã vượt hạn mức!\nНедельные расходы превысили лимит!`);
+  }
+}
+
+function renderTemplates() {
+  const el = $('tplGrid');
+  if (!templates.length) {
+    el.innerHTML = '<small style="grid-column:1/-1">Chưa có mẫu. Bấm "+ Mẫu" để tạo nút nhập nhanh 1 chạm. / Шаблонов пока нет.</small>';
+    return;
+  }
+  el.innerHTML = templates.map(t => `
+    <button type="button" class="tpl-btn ${tplEditMode ? 'editing' : ''}" onclick="useTpl(${t.id})">
+      <div class="tpl-top">
+        <span class="tpl-name">${esc(t.icon || '⚡')} ${esc(t.name)}</span>
+        ${tplEditMode ? '<span style="color:var(--pri);font-size:12px">✎</span>' : ''}
+      </div>
+      <div class="tpl-amt ${t.type}">${t.type === 'in' ? '+' : '−'}${fmtC(t.amount, t.cur)} ${sy(t.cur)}</div>
+      <div class="tpl-sub">${esc(t.cat)}</div>
+    </button>`).join('');
+}
+
+// ---- Đồng bộ điện thoại ↔ máy tính qua GitHub Gist (ghp_) ----
+const GH_FILE = 'tai-chinh-sync-v1.json';
+const GH_DESC = '[App Tài Chính] Đồng bộ dữ liệu cá nhân';
+
+function setSyncUi(state, msg) {
+  const btn = $('syncBtn');
+  btn.classList.remove('ok', 'err', 'busy');
+  if (state === 'busy') { btn.classList.add('busy'); btn.textContent = '⏳'; }
+  else if (state === 'ok') { btn.classList.add('ok'); btn.textContent = '☁️✓'; }
+  else if (state === 'err') { btn.classList.add('err'); btn.textContent = '☁️!'; }
+  else { btn.textContent = '☁️'; }
+  if (msg && $('ghStatus')) $('ghStatus').innerHTML = msg;
+}
+
+function initGhUi() {
+  $('ghToken').value = ghCfg.token || '';
+  $('ghGistId').value = ghCfg.gistId || '';
+  $('ghAutoPush').checked = ghCfg.autoPush !== false;
+  $('ghAutoPull').checked = ghCfg.autoPull !== false;
+  if (ghCfg.token) {
+    const info = `Đã kết nối${ghCfg.lastUser ? ' (@' + esc(ghCfg.lastUser) + ')' : ''}${ghCfg.lastSync ? ' · Đồng bộ gần nhất: <b>' + esc(ghCfg.lastSync) + '</b>' : ''}${ghCfg.dirty ? ' · <span class="warn">Có thay đổi chưa đẩy</span>' : ''}`;
+    setSyncUi(ghCfg.dirty ? '' : 'ok', info);
+  } else {
+    setSyncUi('', 'Chưa cấu hình đồng bộ GitHub. / Синхронизация не настроена.');
+  }
+}
+
+function readGhInputs() {
+  ghCfg.token = $('ghToken').value.trim();
+  ghCfg.gistId = $('ghGistId').value.trim();
+  ghCfg.autoPush = $('ghAutoPush').checked;
+  ghCfg.autoPull = $('ghAutoPull').checked;
+  saveGhCfg();
+}
+['ghToken', 'ghGistId'].forEach(id => $(id).addEventListener('change', () => { readGhInputs(); initGhUi(); }));
+['ghAutoPush', 'ghAutoPull'].forEach(id => $(id).addEventListener('change', readGhInputs));
+
+$('ghToggleVis').onclick = () => {
+  const inp = $('ghToken');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  $('ghToggleVis').textContent = inp.type === 'password' ? '👁️' : '🙈';
+};
+$('ghCopyId').onclick = async () => {
+  const id = $('ghGistId').value.trim();
+  if (!id) { showToast('Chưa có Gist ID. Hãy bấm Kiểm tra hoặc Đẩy lên. / Нет Gist ID.'); return; }
+  try { await navigator.clipboard.writeText(id); showToast('✓ Đã sao chép Gist ID! / Gist ID скопирован!'); }
+  catch (e) { $('ghGistId').select(); document.execCommand('copy'); showToast('✓ Đã sao chép Gist ID!'); }
+};
+
+async function ghFetch(url, opts = {}) {
+  if (!ghCfg.token) throw new Error('Chưa nhập mã GitHub Token (ghp_...). / Введите токен GitHub.');
+  if (!navigator.onLine) throw new Error('Không có kết nối Internet. / Нет подключения к сети.');
+  const res = await fetch(url, {
+    ...opts,
+    headers: {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + ghCfg.token,
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(opts.headers || {})
+    }
+  });
+  if (res.status === 401) throw new Error('Mã Token sai hoặc đã hết hạn (401). / Неверный токен.');
+  if (res.status === 403) throw new Error('Token thiếu quyền "gist" hoặc bị giới hạn (403). / Нет прав «gist».');
+  if (res.status === 404) throw new Error('Không tìm thấy Gist ID (404). Hãy xóa trống ô Gist ID để tự tìm lại. / Gist не найден.');
+  if (!res.ok) throw new Error(`Lỗi GitHub (${res.status}).`);
+  return res.json();
+}
+
+async function ghFindExistingGist() {
+  const list = await ghFetch('https://api.github.com/gists?per_page=100');
+  if (!Array.isArray(list)) return null;
+  const hit = list.find(g => g.files && g.files[GH_FILE]);
+  return hit ? hit.id : null;
+}
+
+function buildSyncPayload() {
+  const cleanSettings = { ...settings };
+  delete cleanSettings.token;
+  delete cleanSettings.ghToken;
+  return {
+    version: 7,
+    updatedAt: settings.updatedAt || new Date().toISOString(),
+    tx, budget, goals, recs, debts, templates, settings: cleanSettings
+  };
+}
+
+function fmtSyncTime(iso) {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  if (isNaN(dt.getTime())) return iso;
+  return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} ${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
+}
+
+async function ghTest() {
+  if (ghBusy) return;
+  readGhInputs();
+  ghBusy = true;
+  setSyncUi('busy', '⏳ Đang kiểm tra kết nối GitHub... / Проверка подключения...');
+  try {
+    const user = await ghFetch('https://api.github.com/user');
+    ghCfg.lastUser = user.login || '';
+    let note = '';
+    if (!ghCfg.gistId) {
+      const found = await ghFindExistingGist();
+      if (found) {
+        ghCfg.gistId = found;
+        $('ghGistId').value = found;
+        note = ' · Đã tự tìm thấy bản đồng bộ sẵn có!';
+      } else {
+        note = ' · Chưa có bản lưu trên GitHub (bấm "Đẩy lên" để tạo mới).';
+      }
+    } else {
+      await ghFetch('https://api.github.com/gists/' + encodeURIComponent(ghCfg.gistId));
+      note = ' · Gist ID hợp lệ!';
+    }
+    saveGhCfg();
+    setSyncUi('ok', `✓ Kết nối thành công: <b>@${esc(ghCfg.lastUser)}</b>${note}`);
+    showToast(`✓ Kết nối GitHub (@${ghCfg.lastUser}) thành công!`);
+  } catch (err) {
+    setSyncUi('err', `⚠ ${esc(err.message)}`);
+  } finally {
+    ghBusy = false;
+  }
+}
+
+async function ghPush(silent = false) {
+  if (ghBusy) return;
+  readGhInputs();
+  if (!ghCfg.token) {
+    if (!silent) setSyncUi('err', '⚠ Vui lòng nhập mã GitHub Token (ghp_...) trước.');
+    return;
+  }
+  ghBusy = true;
+  setSyncUi('busy', '⏳ Đang đẩy dữ liệu lên GitHub... / Отправка данных...');
+  try {
+    if (!ghCfg.gistId) {
+      const found = await ghFindExistingGist();
+      if (found) {
+        ghCfg.gistId = found;
+        $('ghGistId').value = found;
+      }
+    }
+    const isLocalEmpty = !tx.length && !debts.length && !goals.length && !recs.length;
+    if (isLocalEmpty && ghCfg.gistId && !silent) {
+      if (!confirm('Máy này đang chưa có giao dịch nào. Bạn chắc chắn muốn ghi đè dữ liệu trống lên GitHub? (Khuyên dùng nút "Tải về") / На устройстве нет данных. Перезаписать облако?')) {
+        ghBusy = false;
+        initGhUi();
+        return;
+      }
+    }
+    if (!settings.updatedAt) {
+      settings.updatedAt = new Date().toISOString();
+      save(false);
+    }
+    const payload = JSON.stringify(buildSyncPayload(), null, 2);
+    let res;
+    if (ghCfg.gistId) {
+      res = await ghFetch('https://api.github.com/gists/' + encodeURIComponent(ghCfg.gistId), {
+        method: 'PATCH',
+        body: JSON.stringify({ description: GH_DESC, files: { [GH_FILE]: { content: payload } } })
+      });
+    } else {
+      res = await ghFetch('https://api.github.com/gists', {
+        method: 'POST',
+        body: JSON.stringify({ description: GH_DESC, public: false, files: { [GH_FILE]: { content: payload } } })
+      });
+      ghCfg.gistId = res.id;
+      $('ghGistId').value = res.id;
+    }
+    if (res.owner && res.owner.login) ghCfg.lastUser = res.owner.login;
+    ghCfg.lastSync = fmtSyncTime(new Date().toISOString());
+    ghCfg.dirty = false;
+    saveGhCfg();
+    setSyncUi('ok', `✓ Đã đẩy lên GitHub (${tx.length} giao dịch, ${debts.length} nợ) lúc <b>${ghCfg.lastSync}</b>.`);
+    if (!silent) showToast('☁️ Đã đẩy dữ liệu lên GitHub! / Данные отправлены!');
+  } catch (err) {
+    setSyncUi('err', `⚠ Đẩy thất bại: ${esc(err.message)}`);
+    if (!silent) showToast('⚠ Lỗi đồng bộ GitHub: ' + err.message);
+  } finally {
+    ghBusy = false;
+  }
+}
+
+async function fetchRemoteData() {
+  if (!ghCfg.gistId) {
+    const found = await ghFindExistingGist();
+    if (!found) throw new Error('Chưa tìm thấy bản đồng bộ trên GitHub. Hãy bấm "Đẩy lên" từ máy có dữ liệu trước. / Облачная копия не найдена.');
+    ghCfg.gistId = found;
+    $('ghGistId').value = found;
+    saveGhCfg();
+  }
+  const gist = await ghFetch('https://api.github.com/gists/' + encodeURIComponent(ghCfg.gistId));
+  if (gist.owner && gist.owner.login) ghCfg.lastUser = gist.owner.login;
+  const file = gist.files && gist.files[GH_FILE];
+  if (!file) throw new Error(`Gist không chứa tệp ${GH_FILE}. / Файл синхронизации не найден.`);
+  let rawText = file.content;
+  if (file.truncated && file.raw_url) {
+    const rawRes = await fetch(file.raw_url);
+    rawText = await rawRes.text();
+  }
+  const d = JSON.parse(rawText);
+  if (!d || !Array.isArray(d.tx)) throw new Error('Dữ liệu trên GitHub không hợp lệ. / Неверный формат данных.');
+  return d;
+}
+
+function applyImportedPayload(d) {
+  const validTx = d.tx.filter(x => x && typeof x === 'object' && x.date && (x.type === 'xfer' || x.orig > 0 || x.amount > 0));
+  tx = validTx;
+  budget = d.budget || {};
+  goals = d.goals || [];
+  recs = d.recs || [];
+  debts = Array.isArray(d.debts) ? d.debts : [];
+  if (Array.isArray(d.templates)) templates = d.templates;
+  settings = d.settings || {};
+  if (d.updatedAt && !settings.updatedAt) settings.updatedAt = d.updatedAt;
+  normalize();
+  applyTheme();
+  S.addCur = settings.base; S.rCur = settings.base; S.debtCur = settings.base; S.tplCur = settings.base;
+  S.addCat = getCats(S.addType)[0]; S.rCat = getCats(S.rType)[0]; S.tplCat = getCats(S.tplType)[0];
+  $('rate').value = settings.rate;
+  $('weekBudgetInput').value = settings.weekBudget || '';
+  save(false);
+  renderCatManager();
+  drawSeg('sAddCur'); drawSeg('sRCur'); drawSeg('sAddCat'); drawSeg('sRCat');
+  drawSeg('sDebtCur'); drawSeg('sTplCur'); drawSeg('sTplCat');
+  drawBase(); buildBudgets(); render();
+}
+
+async function ghPull(silent = false) {
+  if (ghBusy) return;
+  readGhInputs();
+  if (!ghCfg.token) {
+    if (!silent) setSyncUi('err', '⚠ Vui lòng nhập mã GitHub Token (ghp_...) trước.');
+    return;
+  }
+  ghBusy = true;
+  setSyncUi('busy', '⏳ Đang tải dữ liệu từ GitHub... / Загрузка данных...');
+  try {
+    const d = await fetchRemoteData();
+    const rTime = d.updatedAt || (d.settings && d.settings.updatedAt) || '';
+    const lTime = settings.updatedAt || '';
+    if (silent) {
+      if (!rTime || (lTime && rTime <= lTime)) {
+        ghCfg.lastSync = fmtSyncTime(new Date().toISOString());
+        saveGhCfg();
+        setSyncUi('ok', `✓ Dữ liệu đã mới nhất (${ghCfg.lastSync}).`);
+        return;
+      }
+      if (ghCfg.dirty && tx.length > 0) {
+        if (!confirm(`GitHub có bản mới hơn (${fmtSyncTime(rTime)} · ${d.tx.length} giao dịch). Tải về và thay thế dữ liệu chưa đẩy trên máy này? / В облаке есть более новая версия. Загрузить?`)) {
+          setSyncUi('', 'Đã giữ nguyên dữ liệu máy này. Hãy chọn Đẩy lên hoặc Tải về.');
+          return;
+        }
+      }
+    } else {
+      const msg = `Tìm thấy trên GitHub: ${d.tx.length} giao dịch, ${(d.debts || []).length} khoản nợ` +
+        (rTime ? ` (cập nhật ${fmtSyncTime(rTime)})` : '') +
+        `. Ghi đè dữ liệu trên máy này? / Заменить данные на этом устройстве?`;
+      if (!confirm(msg)) {
+        ghBusy = false;
+        initGhUi();
+        return;
+      }
+    }
+    applyImportedPayload(d);
+    ghCfg.lastSync = fmtSyncTime(new Date().toISOString());
+    ghCfg.dirty = false;
+    saveGhCfg();
+    setSyncUi('ok', `✓ Đã tải từ GitHub (${tx.length} giao dịch, ${debts.length} nợ) lúc <b>${ghCfg.lastSync}</b>.`);
+    showToast(`☁️ Đã tải ${tx.length} giao dịch từ GitHub! / Данные загружены!`);
+  } catch (err) {
+    setSyncUi('err', `⚠ Tải thất bại: ${esc(err.message)}`);
+    if (!silent) showToast('⚠ Lỗi tải GitHub: ' + err.message);
+  } finally {
+    ghBusy = false;
+  }
+}
+
+async function ghSmartSync() {
+  if (!ghCfg.token) {
+    switchTab('set');
+    setTimeout(() => $('ghSyncCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    showToast('Nhập mã GitHub ghp_ trong Cài đặt để bật đồng bộ! / Введите токен GitHub в настройках.');
+    return;
+  }
+  if (ghBusy) return;
+  if (ghCfg.dirty) {
+    await ghPush(false);
+    return;
+  }
+  ghBusy = true;
+  setSyncUi('busy', '⏳ Đang kiểm tra đồng bộ... / Синхронизация...');
+  try {
+    const d = await fetchRemoteData();
+    const rTime = d.updatedAt || (d.settings && d.settings.updatedAt) || '';
+    const lTime = settings.updatedAt || '';
+    ghBusy = false;
+    if (rTime && (!lTime || rTime > lTime)) {
+      applyImportedPayload(d);
+      ghCfg.lastSync = fmtSyncTime(new Date().toISOString());
+      ghCfg.dirty = false;
+      saveGhCfg();
+      setSyncUi('ok', `✓ Đã tải bản mới từ GitHub lúc <b>${ghCfg.lastSync}</b>.`);
+      showToast(`☁️ Đã đồng bộ mới từ GitHub (${tx.length} gd)!`);
+    } else if (lTime && (!rTime || lTime > rTime)) {
+      await ghPush(false);
+    } else {
+      ghCfg.lastSync = fmtSyncTime(new Date().toISOString());
+      saveGhCfg();
+      setSyncUi('ok', `✓ Dữ liệu giữa máy và GitHub đã khớp (${ghCfg.lastSync}).`);
+      showToast('✓ Dữ liệu đã đồng bộ mới nhất! / Всё синхронизировано!');
+    }
+  } catch (err) {
+    ghBusy = false;
+    if (err.message.includes('Chưa tìm thấy bản đồng bộ')) {
+      await ghPush(false);
+    } else {
+      setSyncUi('err', `⚠ ${esc(err.message)}`);
+      showToast('⚠ ' + err.message);
+    }
+  }
+}
+
+function scheduleAutoPush() {
+  if (!ghCfg.token || ghCfg.autoPush === false || !navigator.onLine) return;
+  clearTimeout(ghPushTimer);
+  ghPushTimer = setTimeout(() => { ghPush(true); }, 2500);
+}
+
+$('ghTestBtn').onclick = ghTest;
+$('ghPushBtn').onclick = () => ghPush(false);
+$('ghPullBtn').onclick = () => ghPull(false);
+$('syncBtn').onclick = ghSmartSync;
+$('ghClearBtn').onclick = () => {
+  if (!confirm('Xóa mã Token & Gist ID khỏi máy này? (Dữ liệu tài chính không bị xóa) / Сбросить настройки GitHub?')) return;
+  ghCfg = { token: '', gistId: '', autoPush: true, autoPull: true, lastSync: '', lastUser: '', dirty: false };
+  saveGhCfg();
+  initGhUi();
+  showToast('Đã ngắt kết nối GitHub trên máy này.');
+};
 
 // ---- Sổ nợ: Thêm, Sửa, Trả/Thu từng phần, Lọc & Đồng bộ ví ----
 const DFILTERS = [
@@ -973,6 +1608,7 @@ function addCat(type) {
   renderCatManager();
   drawSeg('sAddCat');
   drawSeg('sRCat');
+  drawSeg('sTplCat');
   if (type === 'out') buildBudgets();
   render();
 }
@@ -988,6 +1624,7 @@ function delCat(type, idx) {
   renderCatManager();
   drawSeg('sAddCat');
   drawSeg('sRCat');
+  drawSeg('sTplCat');
   if (type === 'out') buildBudgets();
   render();
 }
@@ -1123,8 +1760,8 @@ function setBase(c) {
   if (settings.weekBudget > 0) settings.weekBudget = conv(settings.weekBudget);
   $('weekBudgetInput').value = settings.weekBudget || '';
   settings.base = c;
-  S.addCur = c; S.rCur = c; S.debtCur = c;
-  save(); drawSeg('sAddCur'); drawSeg('sRCur'); drawSeg('sDebtCur'); drawBase(); buildBudgets(); render();
+  S.addCur = c; S.rCur = c; S.debtCur = c; S.tplCur = c;
+  save(); drawSeg('sAddCur'); drawSeg('sRCur'); drawSeg('sDebtCur'); drawSeg('sTplCur'); drawBase(); buildBudgets(); render();
 }
 drawBase();
 
@@ -1612,7 +2249,7 @@ function render() {
     </div>`;
   }).join('') || (listBase.length ? '<small>Không tìm thấy giao dịch phù hợp. / Ничего не найдено.</small>' : '<small>Chưa có giao dịch trong kỳ này. Bấm nút + ở góc phải. / Операций нет.</small>');
 
-  renderWeekly(); renderChart(); renderGoals(); renderRecs(); renderDebts();
+  renderTemplates(); renderWeekly(); renderChart(); renderGoals(); renderRecs(); renderDebts();
 }
 function del(id) {
   if (!confirm('Xóa giao dịch này? / Удалить эту операцию?')) return;
@@ -1665,7 +2302,7 @@ async function exportJson() {
   settings.lastBackup = today;
   save();
   renderBackupStatus();
-  const json = JSON.stringify({ tx, budget, goals, recs, debts, settings }, null, 2);
+  const json = JSON.stringify({ version: 7, updatedAt: settings.updatedAt || new Date().toISOString(), tx, budget, goals, recs, debts, templates, settings }, null, 2);
   try {
     if (window.claude && window.claude.use) {
       const dl = await window.claude.use('downloads');
@@ -1692,14 +2329,8 @@ $('imp').onchange = e => {
       const validTx = d.tx.filter(x => x && typeof x === 'object' && x.date && (x.type === 'xfer' || x.orig > 0 || x.amount > 0));
       const impDebts = Array.isArray(d.debts) ? d.debts : [];
       if (!confirm(`Tìm thấy ${validTx.length} giao dịch và ${impDebts.length} khoản nợ. Ghi đè dữ liệu hiện tại? / Найдено ${validTx.length} операций и ${impDebts.length} долгов. Заменить данные?`)) return;
-      tx = validTx; budget = d.budget || {}; goals = d.goals || []; recs = d.recs || []; debts = impDebts; settings = d.settings || {};
-      normalize();
-      applyTheme();
-      S.addCur = settings.base; S.rCur = settings.base; S.debtCur = settings.base;
-      S.addCat = getCats(S.addType)[0]; S.rCat = getCats(S.rType)[0];
-      $('rate').value = settings.rate;
-      $('weekBudgetInput').value = settings.weekBudget || '';
-      save(); renderCatManager(); drawSeg('sAddCur'); drawSeg('sRCur'); drawSeg('sAddCat'); drawSeg('sRCat'); drawSeg('sDebtCur'); drawBase(); buildBudgets(); render();
+      applyImportedPayload(d);
+      save(true);
     } catch (err) { alert('File không hợp lệ / Неверный файл'); }
   };
   r.readAsText(f);
@@ -1707,7 +2338,11 @@ $('imp').onchange = e => {
 };
 
 applyRecurring();
+initGhUi();
 render();
+if (ghCfg.token && ghCfg.autoPull !== false && navigator.onLine) {
+  setTimeout(() => ghPull(true), 600);
+}
 
 // Làm mới bộ nhớ đệm PWA thủ công (giữ nguyên dữ liệu localStorage)
 async function forceRefreshApp() {
