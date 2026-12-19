@@ -25,8 +25,8 @@ header b{font-size:16px;white-space:nowrap}
 main{flex:1;overflow-y:auto;padding:12px 12px 90px}
 .tab{display:none}.tab.show{display:block}
 nav{display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0)}
-nav button{flex:1;background:none;color:var(--muted);border:0;padding:8px 2px;font-size:11px;border-radius:0}
-nav button span{display:block;font-size:20px}
+nav button{flex:1;background:none;color:var(--muted);border:0;padding:7px 1px;font-size:10px;border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav button span{display:block;font-size:18px;margin-bottom:1px}
 nav button.on{color:var(--pri);font-weight:700}
 .fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(72px + env(safe-area-inset-bottom,0));width:56px;height:56px;border-radius:50%;font-size:30px;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:5}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
@@ -46,7 +46,7 @@ button.sec{background:var(--bd);color:var(--text)}
 .wbox{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
 .wbox small{display:block;font-size:11px}
 .wbox b{font-size:15px}
-.in{color:var(--in)}.out{color:var(--out)}.xfer{color:var(--pri)}
+.in{color:var(--in)}.out{color:var(--out)}.xfer{color:var(--pri)}.warn{color:var(--warn)}
 small{color:var(--muted)}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd)}
 .item:last-child{border:0}
@@ -61,6 +61,33 @@ small{color:var(--muted)}
 .bak-banner{display:none;align-items:center;justify-content:space-between;gap:8px;background:rgba(245,158,11,.14);border:1px solid var(--warn);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:12px}
 .bak-banner.show{display:flex}
 .bak-banner button{padding:5px 10px;font-size:12px;background:var(--warn);color:#111;font-weight:600;flex:none}
+/* Sổ nợ */
+.debt-card{padding:10px 0;border-bottom:1px solid var(--bd)}
+.debt-card:last-child{border:0}
+.debt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.debt-badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;margin-right:4px}
+.debt-badge.owed{background:rgba(22,163,74,.14);color:var(--in)}
+.debt-badge.owe{background:rgba(220,38,38,.14);color:var(--out)}
+.debt-badge.done{background:var(--bd);color:var(--muted)}
+.debt-due{display:inline-block;font-size:11px;margin-left:4px;font-weight:600}
+.debt-actions{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.debt-actions button{padding:6px 11px;font-size:12px;border-radius:8px}
+.debt-hist{margin-top:6px;padding:6px 8px;background:var(--bg);border-radius:8px;font-size:11px;color:var(--muted)}
+.chk-row{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:8px 10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;font-size:12px;cursor:pointer}
+.chk-row input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--pri)}
+/* Tổng kết theo tuần */
+.wnav{display:flex;align-items:center;gap:4px}
+.wnav button{padding:4px 8px;font-size:12px;border-radius:8px}
+.wnav span{font-size:12px;font-weight:600;min-width:96px;text-align:center}
+.w-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:8px;padding:8px 6px;background:var(--bg);border:1px solid var(--bd);border-radius:10px}
+.w-sum small{display:block;font-size:11px}
+.w-sum b{font-size:14px}
+.w-insight{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:7px;font-size:12px;color:var(--muted)}
+.w-cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.w-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;background:var(--bg);border:1px solid var(--bd);border-radius:14px;font-size:12px}
+.w-pill i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.col.today small{color:var(--pri)}
+.scope-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
 /* Biểu đồ cột 6 tháng tương tác */
 .chart{display:flex;align-items:flex-end;gap:6px;height:112px;margin-top:8px}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;padding:4px 3px 2px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s}
@@ -103,13 +130,13 @@ small{color:var(--muted)}
 .sheet{background:var(--card);width:100%;max-width:720px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px;max-height:92%;overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0))}
 .sheet h3{margin:0 0 4px}
 .sheet label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
-.sheet input{width:100%;margin-top:4px}
+.sheet input:not([type="checkbox"]){width:100%;margin-top:4px}
 .sheet .big{font-size:22px;font-weight:700}
 </style>
 </head>
 <body>
 <header>
-  <b>💰 Tài chính / Финансы</b>
+  <b title="Phiên bản v6">💰 Tài chính / Финансы</b>
   <div class="hdr-right">
     <div class="mnav"><button class="sec" style="padding:6px 9px" id="prev">◀</button><span id="mLabel"></span><button class="sec" style="padding:6px 9px" id="next">▶</button></div>
     <button class="theme-btn" id="themeBtn" title="Đổi giao diện Sáng/Tối / Сменить тему">🌓</button>
@@ -138,6 +165,18 @@ small{color:var(--muted)}
       <small style="display:block;margin-top:6px">Tổng quy đổi / Всего (<span class="cs"></span>): <b id="wTotal">0</b></small>
     </div>
 
+    <!-- Tóm tắt Sổ nợ nhanh (hiện khi có khoản nợ chưa xong) -->
+    <div class="card" id="homeDebtCard" style="display:none">
+      <div class="head">
+        <b>🤝 Sổ nợ / Долги <small id="homeDebtWarn" class="out"></small></b>
+        <button class="sec" style="padding:5px 10px;font-size:12px" onclick="switchTab('debts')">Chi tiết ➔</button>
+      </div>
+      <div class="wallets">
+        <div class="wbox"><small>Người nợ tôi / Мне должны</small><b class="in" id="hOwed">0</b></div>
+        <div class="wbox"><small>Tôi đang nợ / Я должен</small><b class="out" id="hOwe">0</b></div>
+      </div>
+    </div>
+
     <!-- Thu chi tháng chọn -->
     <div class="card sum">
       <div><small>Thu tháng / Доход</small><b class="in" id="sIn">0</b></div>
@@ -145,6 +184,29 @@ small{color:var(--muted)}
       <div><small>Chênh lệch / Разница</small><b id="sBal">0</b></div>
     </div>
     <small style="display:block;margin:-4px 2px 8px">Đơn vị thống kê / Валюта статистики: <b class="cs"></b></small>
+
+    <!-- Tổng kết theo tuần (Thứ 2 – Chủ nhật) -->
+    <div class="card">
+      <div class="head" style="flex-wrap:wrap">
+        <b>📅 Tổng kết tuần / Итоги недели</b>
+        <div class="wnav">
+          <button class="sec" id="wPrev" title="Tuần trước">◀</button>
+          <span id="wLabel"></span>
+          <button class="sec" id="wNext" title="Tuần sau">▶</button>
+          <button class="sec" id="wNowBtn" style="display:none">Nay</button>
+        </div>
+      </div>
+      <div class="w-sum">
+        <div><small>Thu tuần / Доход</small><b class="in" id="wIn">0</b></div>
+        <div><small>Chi tuần / Расход</small><b class="out" id="wOut">0</b></div>
+        <div><small>Chênh lệch / Разница</small><b id="wBal">0</b></div>
+      </div>
+      <div class="w-insight" id="wInsight"></div>
+      <div id="wBudgetArea" style="margin-top:6px"></div>
+      <div class="chart" id="wChart" style="height:96px"></div>
+      <div class="chart-tip" id="wChartTip"></div>
+      <div class="w-cats" id="wCats"></div>
+    </div>
 
     <!-- Biểu đồ cột 6 tháng tương tác -->
     <div class="card">
@@ -171,6 +233,14 @@ small{color:var(--muted)}
         <b>Giao dịch / Операции</b>
         <button class="sec" id="fReset" style="padding:5px 10px;font-size:12px;display:none">Đặt lại / Сброс</button>
       </div>
+      <div class="scope-bar">
+        <div class="chips" id="listScopeChips" style="margin-top:0"></div>
+        <div class="wnav" id="listWeekNav" style="display:none">
+          <button class="sec" id="lwPrev">◀</button>
+          <span id="lwLabel"></span>
+          <button class="sec" id="lwNext">▶</button>
+        </div>
+      </div>
       <div class="flt-bar">
         <input id="fSearch" type="search" placeholder="🔍 Tìm ghi chú... / Поиск заметки...">
         <select id="fType">
@@ -188,6 +258,29 @@ small{color:var(--muted)}
       </div>
       <div class="flt-meta" id="fMeta"></div>
       <div id="list" style="margin-top:4px"></div>
+    </div>
+  </section>
+
+  <!-- Sổ nợ: khoản tôi nợ & người khác nợ tôi -->
+  <section class="tab" id="t-debts">
+    <div class="card sum">
+      <div><small>Người nợ tôi / Мне должны</small><b class="in" id="dSumOwed">0</b></div>
+      <div><small>Tôi đang nợ / Я должен</small><b class="out" id="dSumOwe">0</b></div>
+      <div><small>Ròng nợ / Итого</small><b id="dSumNet">0</b></div>
+    </div>
+    <small style="display:block;margin:-4px 2px 8px" id="dCurBreak"></small>
+
+    <div class="card">
+      <div class="head">
+        <b>🤝 Sổ nợ / Долги</b>
+        <button onclick="openDebt()">+ Ghi nợ</button>
+      </div>
+      <div class="chips" id="dFilterChips"></div>
+      <div class="flt-bar">
+        <input id="dSearch" type="search" placeholder="🔍 Tìm tên người hoặc ghi chú... / Поиск по имени...">
+      </div>
+      <div class="flt-meta" id="dMeta"></div>
+      <div id="debtList" style="margin-top:4px"></div>
     </div>
   </section>
 
@@ -240,9 +333,13 @@ small{color:var(--muted)}
       </div>
     </div>
     <div class="card">
-      <b>📏 Ngân sách tháng / Лимиты (<span class="cs"></span>)</b>
+      <b>📏 Ngân sách tuần & tháng / Лимиты (<span class="cs"></span>)</b>
+      <div class="bud" style="margin-top:8px;padding-bottom:8px;border-bottom:1px dashed var(--bd)">
+        <span style="font-weight:600" title="Hạn mức chi 1 tuần / Недельный лимит">📅 1 tuần</span>
+        <input type="number" min="0" step="any" id="weekBudgetInput" placeholder="Giới hạn chi / tuần">
+      </div>
       <div id="budgets" style="margin-top:8px"></div>
-      <small>Để trống hoặc 0 = không giới hạn.</small>
+      <small>Để trống hoặc 0 = không giới hạn. / Пусто или 0 = без лимита.</small>
     </div>
     <div class="card">
       <b>💾 Sao lưu & Khôi phục / Резервная копия</b>
@@ -253,6 +350,13 @@ small{color:var(--muted)}
       </div>
       <small id="bakInfo" style="display:block;margin-top:6px"></small>
     </div>
+    <div class="card">
+      <b>🔄 Cập nhật ứng dụng / Обновление (v6)</b>
+      <div class="row">
+        <button class="sec" onclick="forceRefreshApp()">Tải lại bản mới nhất / Обновить кэш</button>
+      </div>
+      <small style="display:block;margin-top:6px">Xóa bộ nhớ đệm giao diện cũ và tải bản mới (dữ liệu tài chính vẫn giữ nguyên). / Очищает кэш интерфейса без потери данных.</small>
+    </div>
   </section>
 </main>
 
@@ -261,6 +365,7 @@ small{color:var(--muted)}
 <nav>
   <button class="on" data-tab="home"><span>🏠</span>Tổng quan</button>
   <button data-tab="list"><span>📋</span>Giao dịch</button>
+  <button data-tab="debts"><span>🤝</span>Sổ nợ</button>
   <button data-tab="goals"><span>🎯</span>Mục tiêu</button>
   <button data-tab="rec"><span>🔁</span>Định kỳ</button>
   <button data-tab="set"><span>⚙️</span>Cài đặt</button>
@@ -278,6 +383,43 @@ small{color:var(--muted)}
   <label>Ngày / Дата</label><input id="date" type="date">
   <label>Ghi chú / Заметка</label><input id="note" placeholder="(không bắt buộc)">
   <div class="row"><button class="sec" onclick="closeM()">Hủy</button><button id="add">Lưu / Сохранить</button></div>
+</div></div>
+
+<!-- Modal: thêm / sửa khoản nợ -->
+<div class="modal" id="mDebt"><div class="sheet">
+  <h3 id="mDebtTitle">Ghi khoản nợ mới / Новый долг</h3>
+  <div class="chips" id="sDebtDir"></div>
+  <label>Tên người liên quan / Имя человека</label>
+  <input id="dPerson" placeholder="Ví dụ: Minh Thành, Anh Vũ...">
+  <label>Số tiền nợ / Сумма долга</label>
+  <input id="dAmount" type="number" min="0" step="any" inputmode="decimal" class="big" placeholder="0">
+  <div class="chips" id="sDebtCur"></div>
+  <div class="row" style="margin-top:4px">
+    <div><label>Ngày ghi nhận / Дата</label><input id="dDate" type="date"></div>
+    <div><label>Hạn trả (tùy chọn) / Срок</label><input id="dDue" type="date"></div>
+  </div>
+  <label>Ghi chú / Заметка</label>
+  <input id="dNote" placeholder="Ví dụ: Mượn đóng tiền nhà / В долг на жильё">
+  <label class="chk-row" id="dSyncWrap">
+    <input type="checkbox" id="dSyncWallet">
+    <span id="dSyncLabel">Cập nhật vào Giao dịch & số dư ví ngay / Записать в операции и кошелёк</span>
+  </label>
+  <div class="row"><button class="sec" onclick="closeM()">Hủy</button><button id="dSave">Lưu / Сохранить</button></div>
+</div></div>
+
+<!-- Modal: ghi nhận trả / thu nợ -->
+<div class="modal" id="mDebtPay"><div class="sheet">
+  <h3 id="mPayTitle">Ghi nhận thanh toán / Погашение долга</h3>
+  <small id="mPayInfo" style="display:block;margin-bottom:6px"></small>
+  <label>Số tiền thanh toán / Сумма оплаты</label>
+  <input id="pAmount" type="number" min="0" step="any" inputmode="decimal" class="big" placeholder="0">
+  <label>Ngày thanh toán / Дата</label><input id="pDate" type="date">
+  <label>Ghi chú / Заметка</label><input id="pNote" placeholder="Ví dụ: Chuyển khoản Sber / Перевод">
+  <label class="chk-row">
+    <input type="checkbox" id="pSyncWallet" checked>
+    <span id="pSyncLabel">Cập nhật vào Giao dịch & số dư ví / Записать в операции и кошелёк</span>
+  </label>
+  <div class="row"><button class="sec" onclick="closeM()">Hủy</button><button id="pSave">Xác nhận / Подтвердить</button></div>
 </div></div>
 
 <!-- Modal: đổi tiền giữa 2 ví -->
@@ -317,12 +459,12 @@ small{color:var(--muted)}
 </div></div>
 
 <script>
-const KEY = 'finance_tx_v1', BKEY = 'finance_budget_v1', GKEY = 'finance_goals_v1', RKEY = 'finance_rec_v1', SKEY = 'finance_settings_v1';
+const KEY = 'finance_tx_v1', BKEY = 'finance_budget_v1', GKEY = 'finance_goals_v1', RKEY = 'finance_rec_v1', DKEY = 'finance_debts_v1', SKEY = 'finance_settings_v1';
 const DEF_CATS_OUT = ['Ăn uống', 'Đi lại', 'Học tập', 'Nhà ở', 'Giải trí', 'Khác'];
 const DEF_CATS_IN = ['Học bổng', 'Gia đình gửi', 'Lương / Thưởng', 'Khác'];
 const PIE_COLORS = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b'];
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-let tx = load(KEY, []), budget = load(BKEY, {}), goals = load(GKEY, []), recs = load(RKEY, []), settings = load(SKEY, {});
+let tx = load(KEY, []), budget = load(BKEY, {}), goals = load(GKEY, []), recs = load(RKEY, []), debts = load(DKEY, []), settings = load(SKEY, {});
 const $ = id => document.getElementById(id);
 const r2 = n => Math.round(n * 100) / 100;
 const sy = cur => cur === 'RUB' ? '₽' : '₫';
@@ -333,8 +475,21 @@ const _now = new Date();
 const today = new Date(_now.getTime() - _now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const curMonth = today.slice(0, 7);
 let sel = curMonth;
-let chartFocus = curMonth; // Tháng đang xem chi tiết trên biểu đồ 6 tháng
-let editId = null; // ID giao dịch đang sửa (null = thêm mới)
+let chartFocus = curMonth;
+// Tiện ích tính ngày/tuần theo giờ địa phương (Thứ 2 – Chủ nhật)
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const toYmd = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+const addDays = (s, n) => { const dt = parseYmd(s); dt.setDate(dt.getDate() + n); return toYmd(dt); };
+const getWeekStart = s => { const dt = parseYmd(s); const dow = (dt.getDay() + 6) % 7; dt.setDate(dt.getDate() - dow); return toYmd(dt); };
+const fmtDM = s => s.slice(8, 10) + '/' + s.slice(5, 7);
+const curWeekStart = getWeekStart(today);
+let selWeek = curWeekStart;   // Ngày Thứ 2 của tuần đang xem
+let weekDayFocus = today;     // Ngày đang chọn chi tiết trên biểu đồ 7 ngày
+let listScope = 'month';      // Phạm vi xem ở tab Giao dịch: 'month' | 'week'
+let editId = null;      // ID giao dịch đang sửa
+let editDebtId = null;  // ID khoản nợ đang sửa
+let payDebtId = null;   // ID khoản nợ đang thanh toán
+let debtFilter = 'active'; // active | owed | owe | done
 
 // Chuẩn hóa dữ liệu cũ & khởi tạo danh mục tùy chỉnh / миграция старых данных
 function normalize() {
@@ -342,6 +497,13 @@ function normalize() {
   if (!settings.theme) settings.theme = 'auto';
   if (!Array.isArray(settings.catsOut) || !settings.catsOut.length) settings.catsOut = [...DEF_CATS_OUT];
   if (!Array.isArray(settings.catsIn) || !settings.catsIn.length) settings.catsIn = [...DEF_CATS_IN];
+  if (!Array.isArray(debts)) debts = [];
+  debts.forEach(d => {
+    if (!d.cur) d.cur = settings.base || 'RUB';
+    if (!d.rate) d.rate = settings.rate;
+    if (typeof d.paid !== 'number') d.paid = 0;
+    if (!Array.isArray(d.history)) d.history = [];
+  });
   const legacy = !settings.base;
   tx.forEach(t => {
     if (t.type !== 'xfer' && t.rate === undefined) {
@@ -354,10 +516,12 @@ function normalize() {
     settings.base = 'RUB';
     Object.keys(budget).forEach(c => budget[c] = r2(budget[c] / settings.rate));
     goals.forEach(g => { g.target = r2(g.target / settings.rate); g.saved = r2(g.saved / settings.rate); });
+    if (settings.weekBudget) settings.weekBudget = r2(settings.weekBudget / settings.rate);
   }
 }
 normalize();
 $('rate').value = settings.rate;
+$('weekBudgetInput').value = settings.weekBudget || '';
 
 // ---- Giao diện Sáng / Tối / Tự động ----
 const THEMES = [['auto', '🖥️ Tự động / Авто'], ['light', '☀️ Sáng / Светлая'], ['dark', '🌙 Tối / Тёмная']];
@@ -389,8 +553,9 @@ applyTheme();
 const getCats = type => type === 'in' ? settings.catsIn : settings.catsOut;
 const allCats = () => [...new Set([...settings.catsOut, ...settings.catsIn])];
 
-// Giá trị giao dịch theo tiền tệ thống kê / сумма в валюте статистики
-const val = t => t.cur === settings.base ? t.orig : (settings.base === 'RUB' ? t.orig / t.rate : t.orig * t.rate);
+// Giá trị quy đổi về tiền tệ thống kê / сумма в валюте статистики
+const toBaseAmt = (amt, cur, rate) => cur === settings.base ? amt : (settings.base === 'RUB' ? amt / (rate || settings.rate) : amt * (rate || settings.rate));
+const val = t => toBaseAmt(t.orig, t.cur, t.rate);
 const shiftMonth = (m, k) => { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + k, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 
 function save() {
@@ -399,54 +564,382 @@ function save() {
     localStorage.setItem(BKEY, JSON.stringify(budget));
     localStorage.setItem(GKEY, JSON.stringify(goals));
     localStorage.setItem(RKEY, JSON.stringify(recs));
+    localStorage.setItem(DKEY, JSON.stringify(debts));
     localStorage.setItem(SKEY, JSON.stringify(settings));
   } catch (e) {}
 }
 
 // ---- Tabs & modals ----
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('show', t.id === 't-' + b.dataset.tab));
-  $('t-' + b.dataset.tab).parentElement.scrollTop = 0;
-});
+function switchTab(tabName) {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === tabName));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('show', t.id === 't-' + tabName));
+  const el = $('t-' + tabName);
+  if (el && el.parentElement) el.parentElement.scrollTop = 0;
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
 function openM(id) { $(id).classList.add('show'); }
 function closeM() {
   document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
   editId = null;
+  editDebtId = null;
+  payDebtId = null;
 }
 document.querySelectorAll('.modal').forEach(m => m.onclick = e => { if (e.target === m) closeM(); });
 
 // ---- Nút chọn (chips) ----
-const S = { addType: 'out', addCur: settings.base, addCat: settings.catsOut[0], rType: 'out', rCur: settings.base, rCat: settings.catsOut[0], xDir: 'RUB_VND' };
+const S = {
+  addType: 'out', addCur: settings.base, addCat: settings.catsOut[0],
+  rType: 'out', rCur: settings.base, rCat: settings.catsOut[0],
+  xDir: 'RUB_VND',
+  debtDir: 'owed', debtCur: settings.base
+};
 const CURS = [['RUB', 'RUB ₽'], ['VND', 'VND ₫']];
 const TYPES = [['out', 'Chi / Расход'], ['in', 'Thu / Доход']];
 const XDIRS = [['RUB_VND', 'RUB ₽ ➔ VND ₫'], ['VND_RUB', 'VND ₫ ➔ RUB ₽']];
+const DDIRS = [['owed', 'Người nợ tôi / Мне должны'], ['owe', 'Tôi đang nợ / Я должен']];
 
 function getOpt(key) {
   if (key === 'addType' || key === 'rType') return TYPES;
-  if (key === 'addCur' || key === 'rCur') return CURS;
+  if (key === 'addCur' || key === 'rCur' || key === 'debtCur') return CURS;
   if (key === 'xDir') return XDIRS;
+  if (key === 'debtDir') return DDIRS;
   if (key === 'addCat') return getCats(S.addType).map(c => [c, c]);
   if (key === 'rCat') return getCats(S.rType).map(c => [c, c]);
   return [];
 }
 
-const SEG = { sAddType: 'addType', sAddCur: 'addCur', sAddCat: 'addCat', sRType: 'rType', sRCur: 'rCur', sRCat: 'rCat', sXDir: 'xDir' };
+const SEG = {
+  sAddType: 'addType', sAddCur: 'addCur', sAddCat: 'addCat',
+  sRType: 'rType', sRCur: 'rCur', sRCat: 'rCat',
+  sXDir: 'xDir', sDebtDir: 'debtDir', sDebtCur: 'debtCur'
+};
 function drawSeg(id) {
-  const key = SEG[id], isType = key.endsWith('Type');
+  const key = SEG[id];
+  const isType = key.endsWith('Type');
+  const isDebtDir = key === 'debtDir';
   const opts = getOpt(key);
   if (opts.length && !opts.some(([v]) => v === S[key])) S[key] = opts[0][0];
-  $(id).innerHTML = opts.map(([v, l]) =>
-    `<button class="chip ${isType ? v : ''} ${S[key] === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('');
+  $(id).innerHTML = opts.map(([v, l]) => {
+    const tone = isType ? v : (isDebtDir ? (v === 'owed' ? 'in' : 'out') : '');
+    return `<button class="chip ${tone} ${S[key] === v ? 'on' : ''}" data-v="${v}">${l}</button>`;
+  }).join('');
   $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
     S[key] = b.dataset.v;
     drawSeg(id);
     if (key === 'addType') { S.addCat = getCats(S.addType)[0]; drawSeg('sAddCat'); }
     if (key === 'rType') { S.rCat = getCats(S.rType)[0]; drawSeg('sRCat'); }
     if (key === 'xDir') updateXferLabels();
+    if (key === 'debtDir' || key === 'debtCur') updateDebtSyncHint();
   });
 }
 Object.keys(SEG).forEach(drawSeg);
+
+// ---- Sổ nợ: Thêm, Sửa, Trả/Thu từng phần, Lọc & Đồng bộ ví ----
+const DFILTERS = [
+  ['active', 'Đang mở / Активные'],
+  ['owed', 'Nợ tôi / Мне должны'],
+  ['owe', 'Tôi nợ / Я должен'],
+  ['done', 'Đã xong / Закрытые']
+];
+function drawDebtFilters() {
+  $('dFilterChips').innerHTML = DFILTERS.map(([v, l]) =>
+    `<button class="chip ${v === 'owed' ? 'in' : v === 'owe' ? 'out' : ''} ${debtFilter === v ? 'on' : ''}" data-v="${v}">${l}</button>`
+  ).join('');
+  $('dFilterChips').querySelectorAll('button').forEach(b => b.onclick = () => {
+    debtFilter = b.dataset.v;
+    drawDebtFilters();
+    renderDebts();
+  });
+}
+drawDebtFilters();
+$('dSearch').addEventListener('input', () => renderDebts());
+
+function updateDebtSyncHint() {
+  const curTxt = `${S.debtCur} ${sy(S.debtCur)}`;
+  $('dSyncLabel').textContent = S.debtDir === 'owed'
+    ? `Trừ khỏi ví ${curTxt} (ghi Chi "Cho vay") / Списать из кошелька ${curTxt}`
+    : `Cộng vào ví ${curTxt} (ghi Thu "Vay nợ") / Зачислить в кошелёк ${curTxt}`;
+}
+
+function openDebt(id = null) {
+  editDebtId = id;
+  if (id !== null) {
+    const d = debts.find(x => x.id === id);
+    if (!d) return;
+    $('mDebtTitle').textContent = 'Sửa khoản nợ / Изменить долг';
+    S.debtDir = d.dir;
+    S.debtCur = d.cur;
+    $('dPerson').value = d.person;
+    $('dAmount').value = d.amount;
+    $('dDate').value = d.date || today;
+    $('dDue').value = d.due || '';
+    $('dNote').value = d.note || '';
+    $('dSyncWrap').style.display = 'none';
+    $('dSyncWallet').checked = false;
+  } else {
+    $('mDebtTitle').textContent = 'Ghi khoản nợ mới / Новый долг';
+    S.debtDir = debtFilter === 'owe' ? 'owe' : 'owed';
+    S.debtCur = settings.base;
+    $('dPerson').value = '';
+    $('dAmount').value = '';
+    $('dDate').value = today;
+    $('dDue').value = '';
+    $('dNote').value = '';
+    $('dSyncWrap').style.display = 'flex';
+    $('dSyncWallet').checked = false;
+  }
+  drawSeg('sDebtDir');
+  drawSeg('sDebtCur');
+  updateDebtSyncHint();
+  openM('mDebt');
+}
+
+$('dSave').onclick = () => {
+  const person = $('dPerson').value.trim();
+  const amount = parseFloat($('dAmount').value);
+  if (!person || !amount || amount <= 0) {
+    alert('Vui lòng nhập tên người và số tiền hợp lệ! / Укажите имя и сумму!');
+    return;
+  }
+  const date = $('dDate').value || today;
+  const due = $('dDue').value || '';
+  const note = $('dNote').value.trim();
+
+  if (editDebtId !== null) {
+    const idx = debts.findIndex(x => x.id === editDebtId);
+    if (idx !== -1) {
+      const prev = debts[idx];
+      debts[idx] = {
+        ...prev,
+        dir: S.debtDir,
+        person,
+        cur: S.debtCur,
+        amount,
+        paid: Math.min(prev.paid, amount),
+        date,
+        due,
+        note
+      };
+    }
+    editDebtId = null;
+  } else {
+    const dObj = {
+      id: Date.now(),
+      dir: S.debtDir,
+      person,
+      cur: S.debtCur,
+      amount,
+      paid: 0,
+      rate: settings.rate,
+      date,
+      due,
+      note,
+      history: []
+    };
+    debts.push(dObj);
+
+    if ($('dSyncWallet').checked) {
+      const isOwed = dObj.dir === 'owed';
+      tx.push({
+        id: Date.now() + 1,
+        type: isOwed ? 'out' : 'in',
+        cur: dObj.cur,
+        orig: dObj.amount,
+        rate: settings.rate,
+        cat: isOwed ? 'Cho vay' : 'Vay nợ',
+        date: dObj.date,
+        note: `${isOwed ? 'Cho vay' : 'Vay của'} ${dObj.person}${dObj.note ? ' · ' + dObj.note : ''}`
+      });
+    }
+  }
+  save(); closeM(); render();
+};
+
+function openDebtPay(id) {
+  const d = debts.find(x => x.id === id);
+  if (!d) return;
+  const left = r2(d.amount - d.paid);
+  if (left <= 0) return;
+  payDebtId = id;
+  const isOwed = d.dir === 'owed';
+  $('mPayTitle').textContent = isOwed ? 'Thu tiền nợ / Получить долг' : 'Trả tiền nợ / Вернуть долг';
+  $('mPayInfo').textContent = `${d.person} — Còn lại / Остаток: ${fmtC(left, d.cur)} ${sy(d.cur)}`;
+  $('pAmount').value = left;
+  $('pDate').value = today;
+  $('pNote').value = '';
+  $('pSyncWallet').checked = true;
+  $('pSyncLabel').textContent = isOwed
+    ? `Cộng vào ví ${d.cur} ${sy(d.cur)} (ghi Thu "Thu nợ") / Зачислить в кошелёк ${d.cur}`
+    : `Trừ khỏi ví ${d.cur} ${sy(d.cur)} (ghi Chi "Trả nợ") / Списать из кошелька ${d.cur}`;
+  openM('mDebtPay');
+}
+
+$('pSave').onclick = () => {
+  const d = debts.find(x => x.id === payDebtId);
+  if (!d) return;
+  const payAmt = parseFloat($('pAmount').value);
+  const left = r2(d.amount - d.paid);
+  if (!payAmt || payAmt <= 0) return;
+  if (payAmt > left + 0.01) {
+    alert(`Số tiền vượt quá khoản còn lại (${fmtC(left, d.cur)} ${sy(d.cur)})! / Сумма больше остатка!`);
+    return;
+  }
+  const actualPay = Math.min(left, payAmt);
+  const pDate = $('pDate').value || today;
+  const pNote = $('pNote').value.trim();
+
+  d.paid = r2(d.paid + actualPay);
+  if (d.amount - d.paid < 0.01) d.paid = d.amount;
+  d.history.push({ date: pDate, amount: actualPay, note: pNote });
+
+  if ($('pSyncWallet').checked) {
+    const isOwed = d.dir === 'owed';
+    tx.push({
+      id: Date.now(),
+      type: isOwed ? 'in' : 'out',
+      cur: d.cur,
+      orig: actualPay,
+      rate: settings.rate,
+      cat: isOwed ? 'Thu nợ' : 'Trả nợ',
+      date: pDate,
+      note: `${isOwed ? 'Thu nợ từ' : 'Trả nợ cho'} ${d.person}${pNote ? ' · ' + pNote : ''}`
+    });
+  }
+  payDebtId = null;
+  save(); closeM(); render();
+};
+
+function reopenDebt(id) {
+  const d = debts.find(x => x.id === id);
+  if (!d) return;
+  if (!confirm('Đặt lại trạng thái chưa trả hết (xóa lần thanh toán gần nhất)? / Отменить последний платёж?')) return;
+  if (d.history.length) {
+    const last = d.history.pop();
+    d.paid = Math.max(0, r2(d.paid - last.amount));
+  } else {
+    d.paid = 0;
+  }
+  save(); render();
+}
+
+function delDebt(id) {
+  if (!confirm('Xóa khoản nợ này? / Удалить эту запись о долге?')) return;
+  debts = debts.filter(x => x.id !== id);
+  save(); render();
+}
+
+function renderDebts() {
+  const active = debts.filter(d => d.amount - d.paid > 0.005);
+  let sumOwedBase = 0, sumOweBase = 0;
+  let owedRub = 0, owedVnd = 0, oweRub = 0, oweVnd = 0;
+  let overdueCount = 0;
+
+  active.forEach(d => {
+    const left = r2(d.amount - d.paid);
+    const bVal = toBaseAmt(left, d.cur, d.rate);
+    if (d.due && d.due < today) overdueCount++;
+    if (d.dir === 'owed') {
+      sumOwedBase += bVal;
+      if (d.cur === 'RUB') owedRub += left; else owedVnd += left;
+    } else {
+      sumOweBase += bVal;
+      if (d.cur === 'RUB') oweRub += left; else oweVnd += left;
+    }
+  });
+
+  const s = sy(settings.base);
+  const netDebt = sumOwedBase - sumOweBase;
+  $('dSumOwed').textContent = `${fmt(sumOwedBase)} ${s}`;
+  $('dSumOwe').textContent = `${fmt(sumOweBase)} ${s}`;
+  $('dSumNet').textContent = `${netDebt >= 0 ? '+' : '−'}${fmt(Math.abs(netDebt))} ${s}`;
+  $('dSumNet').className = netDebt >= 0 ? 'in' : 'out';
+
+  const parts = [];
+  if (owedRub || oweRub) parts.push(`RUB: +${fmtC(r2(owedRub), 'RUB')} / −${fmtC(r2(oweRub), 'RUB')} ₽`);
+  if (owedVnd || oweVnd) parts.push(`VND: +${fmtC(Math.round(owedVnd), 'VND')} / −${fmtC(Math.round(oweVnd), 'VND')} ₫`);
+  $('dCurBreak').textContent = parts.length ? `Chi tiết tiền gốc / По валютам: ${parts.join('  ·  ')}` : `Đơn vị thống kê / Валюта: ${s}`;
+
+  // Thẻ tóm tắt trên tab Tổng quan
+  const hasActive = active.length > 0;
+  $('homeDebtCard').style.display = hasActive ? 'block' : 'none';
+  if (hasActive) {
+    $('hOwed').textContent = `+${fmt(sumOwedBase)} ${s}`;
+    $('hOwe').textContent = `−${fmt(sumOweBase)} ${s}`;
+    $('homeDebtWarn').textContent = overdueCount ? `· ⚠ ${overdueCount} quá hạn` : '';
+  }
+
+  // Lọc danh sách nợ
+  const q = $('dSearch').value.trim().toLowerCase();
+  const filtered = debts.filter(d => {
+    const isDone = (d.amount - d.paid) <= 0.005;
+    if (debtFilter === 'active' && isDone) return false;
+    if (debtFilter === 'owed' && (isDone || d.dir !== 'owed')) return false;
+    if (debtFilter === 'owe' && (isDone || d.dir !== 'owe')) return false;
+    if (debtFilter === 'done' && !isDone) return false;
+    if (q) {
+      const hay = `${d.person} ${d.note || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    const aDone = a.amount - a.paid <= 0.005, bDone = b.amount - b.paid <= 0.005;
+    if (aDone !== bDone) return aDone ? 1 : -1;
+    if (a.due && b.due) return a.due.localeCompare(b.due);
+    if (a.due) return -1;
+    if (b.due) return 1;
+    return (b.date || '').localeCompare(a.date || '');
+  });
+
+  const fOwed = filtered.filter(d => d.dir === 'owed').reduce((acc, d) => acc + toBaseAmt(Math.max(0, d.amount - d.paid), d.cur, d.rate), 0);
+  const fOwe = filtered.filter(d => d.dir === 'owe').reduce((acc, d) => acc + toBaseAmt(Math.max(0, d.amount - d.paid), d.cur, d.rate), 0);
+  $('dMeta').innerHTML = `<span>Hiển thị / Показано: <b>${filtered.length}</b>/${debts.length}</span>` +
+    `<span><b class="in">+${fmt(fOwed)}</b> · <b class="out">−${fmt(fOwe)}</b> ${s}</span>`;
+
+  $('debtList').innerHTML = filtered.map(d => {
+    const left = Math.max(0, r2(d.amount - d.paid));
+    const isDone = left <= 0.005;
+    const pct = Math.min(100, d.amount > 0 ? (d.paid / d.amount * 100) : 100);
+    const isOwed = d.dir === 'owed';
+    const badgeCls = isDone ? 'done' : (isOwed ? 'owed' : 'owe');
+    const badgeTxt = isDone ? '✓ Đã xong / Закрыто' : (isOwed ? 'Nợ tôi / Мне должны' : 'Tôi nợ / Я должен');
+
+    let dueHtml = '';
+    if (!isDone && d.due) {
+      const daysLeft = Math.ceil((new Date(d.due) - new Date(today)) / 86400000);
+      if (daysLeft < 0) dueHtml = `<span class="debt-due out">⚠ Quá hạn ${Math.abs(daysLeft)} ngày</span>`;
+      else if (daysLeft === 0) dueHtml = `<span class="debt-due warn">⏳ Đến hạn hôm nay</span>`;
+      else if (daysLeft <= 3) dueHtml = `<span class="debt-due warn">⏳ Còn ${daysLeft} ngày (${d.due})</span>`;
+      else dueHtml = `<span class="debt-due"><small>Hạn: ${d.due}</small></span>`;
+    }
+
+    const histHtml = d.history && d.history.length
+      ? `<div class="debt-hist">Đã thanh toán / Оплачено (${d.history.length}): ${d.history.slice(-3).map(h => `${h.date}: ${fmtC(h.amount, d.cur)} ${sy(d.cur)}${h.note ? ' (' + esc(h.note) + ')' : ''}`).join(' · ')}</div>`
+      : '';
+
+    return `<div class="debt-card">
+      <div class="debt-top">
+        <div class="item-info">
+          <span class="debt-badge ${badgeCls}">${badgeTxt}</span><b>${esc(d.person)}</b>${dueHtml}
+          <div><small>${d.date || ''}${d.note ? ' · ' + esc(d.note) : ''}</small></div>
+        </div>
+        <div style="text-align:right;flex:none">
+          <b class="${isDone ? '' : (isOwed ? 'in' : 'out')}">${isDone ? '0' : fmtC(left, d.cur)} ${sy(d.cur)}</b>
+          <div><small>Tổng: ${fmtC(d.amount, d.cur)} ${sy(d.cur)}</small></div>
+        </div>
+      </div>
+      <div class="bar"><i style="width:${pct}%;background:${isDone ? 'var(--muted)' : (isOwed ? 'var(--in)' : 'var(--out)')}"></i></div>
+      ${histHtml}
+      <div class="debt-actions">
+        ${!isDone
+          ? `<button style="background:${isOwed ? 'var(--in)' : 'var(--out)'}" onclick="openDebtPay(${d.id})">${isOwed ? '✓ Thu nợ / Получить' : '✓ Trả nợ / Вернуть'}</button>`
+          : `<button class="sec" onclick="reopenDebt(${d.id})">↺ Hoàn tác / Вернуть</button>`}
+        <button class="sec" onclick="openDebt(${d.id})">✎ Sửa</button>
+        <button class="sec" onclick="delDebt(${d.id})">✕ Xóa</button>
+      </div>
+    </div>`;
+  }).join('') || '<small>Chưa có khoản nợ nào trong mục này. Bấm "+ Ghi nợ". / Пока записей нет.</small>';
+}
 
 // ---- Quản lý danh mục tùy chỉnh ----
 function renderCatManager() {
@@ -460,7 +953,7 @@ function renderCatManager() {
   renderList('in', 'listCatsIn');
 
   const prevVal = $('fCat').value || 'all';
-  const cats = allCats();
+  const cats = [...new Set([...allCats(), ...tx.filter(t => t.cat).map(t => t.cat)])];
   $('fCat').innerHTML = '<option value="all">Danh mục: Tất cả / Все</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
   $('fCat').value = cats.includes(prevVal) ? prevVal : 'all';
 }
@@ -627,9 +1120,11 @@ function setBase(c) {
   const conv = v => c === 'VND' ? Math.round(v * f) : r2(v * f);
   Object.keys(budget).forEach(k => budget[k] = conv(budget[k]));
   goals.forEach(g => { g.target = conv(g.target); g.saved = conv(g.saved); });
+  if (settings.weekBudget > 0) settings.weekBudget = conv(settings.weekBudget);
+  $('weekBudgetInput').value = settings.weekBudget || '';
   settings.base = c;
-  S.addCur = c; S.rCur = c;
-  save(); drawSeg('sAddCur'); drawSeg('sRCur'); drawBase(); buildBudgets(); render();
+  S.addCur = c; S.rCur = c; S.debtCur = c;
+  save(); drawSeg('sAddCur'); drawSeg('sRCur'); drawSeg('sDebtCur'); drawBase(); buildBudgets(); render();
 }
 drawBase();
 
@@ -647,6 +1142,11 @@ function buildBudgets() {
 renderCatManager();
 buildBudgets();
 $('rate').oninput = e => { const v = parseFloat(e.target.value); if (v > 0) { settings.rate = v; save(); render(); } };
+$('weekBudgetInput').oninput = e => {
+  const v = parseFloat(e.target.value);
+  if (v > 0) settings.weekBudget = v; else delete settings.weekBudget;
+  save(); renderWeekly();
+};
 
 // ---- Định kỳ ----
 function applyRecurring() {
@@ -679,6 +1179,141 @@ function renderRecs() {
       <div class="item-act"><b class="${r.type}">${r.type === 'in' ? '+' : '−'}${fmtC(r.amount, r.cur)} ${sy(r.cur)}</b>
       <button class="icon-btn" onclick="delRec(${r.id})">✕</button></div>
     </div>`).join('') || '<small>Chưa có. Bấm "+ Tạo". / Пока пусто.</small>';
+}
+
+// ---- Tổng kết theo tuần (Thứ 2 – Chủ nhật) ----
+const DAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+const DAY_LABELS_RU = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+function shiftWeek(deltaWeeks) {
+  selWeek = addDays(selWeek, deltaWeeks * 7);
+  weekDayFocus = (selWeek === curWeekStart) ? today : selWeek;
+  render();
+}
+function selectWeekDay(d) {
+  weekDayFocus = d;
+  renderWeekly();
+}
+function openWeekTx() {
+  listScope = 'week';
+  switchTab('list');
+  render();
+}
+function setListScope(sc) {
+  listScope = sc;
+  render();
+}
+
+$('wPrev').onclick = () => shiftWeek(-1);
+$('wNext').onclick = () => shiftWeek(1);
+$('wNowBtn').onclick = () => { selWeek = curWeekStart; weekDayFocus = today; render(); };
+$('lwPrev').onclick = () => shiftWeek(-1);
+$('lwNext').onclick = () => shiftWeek(1);
+
+function renderWeekly() {
+  const wStart = selWeek;
+  const wEnd = addDays(wStart, 6);
+  const s = sy(settings.base);
+  const rangeTxt = `${fmtDM(wStart)} – ${fmtDM(wEnd)}`;
+  $('wLabel').textContent = rangeTxt;
+  $('wNowBtn').style.display = wStart !== curWeekStart ? 'inline-block' : 'none';
+
+  // Dữ liệu tuần hiện chọn và tuần trước đó
+  const wTx = tx.filter(t => t.date >= wStart && t.date <= wEnd);
+  const wIn = wTx.filter(t => t.type === 'in').reduce((acc, t) => acc + val(t), 0);
+  const wOut = wTx.filter(t => t.type === 'out').reduce((acc, t) => acc + val(t), 0);
+  const wBal = wIn - wOut;
+
+  $('wIn').textContent = `${fmt(wIn)} ${s}`;
+  $('wOut').textContent = `${fmt(wOut)} ${s}`;
+  $('wBal').textContent = `${wBal >= 0 ? '+' : '−'}${fmt(Math.abs(wBal))} ${s}`;
+  $('wBal').className = wBal >= 0 ? 'in' : 'out';
+
+  // So sánh chi tiêu với tuần trước & trung bình chi mỗi ngày
+  const prevStart = addDays(wStart, -7), prevEnd = addDays(wStart, -1);
+  const prevOut = tx.filter(t => t.type === 'out' && t.date >= prevStart && t.date <= prevEnd).reduce((acc, t) => acc + val(t), 0);
+
+  let cmpHtml = '<small>Chưa có dữ liệu tuần trước / Нет данных за прошлую нед.</small>';
+  if (prevOut > 0) {
+    const diffPct = Math.round(((wOut - prevOut) / prevOut) * 100);
+    if (diffPct > 0) cmpHtml = `<span class="out">↑ +${diffPct}% chi so với tuần trước / к прошл. нед.</span>`;
+    else if (diffPct < 0) cmpHtml = `<span class="in">↓ ${diffPct}% chi so với tuần trước / к прошл. нед.</span>`;
+    else cmpHtml = `<span>= Bằng tuần trước / Как на прошл. нед.</span>`;
+  } else if (wOut > 0) {
+    cmpHtml = `<span>Tuần trước không chi / На прошл. нед. трат нет</span>`;
+  }
+
+  let daysDiv = 7;
+  if (wStart === curWeekStart) {
+    daysDiv = Math.max(1, Math.min(7, Math.floor((parseYmd(today) - parseYmd(wStart)) / 86400000) + 1));
+  } else if (wStart > curWeekStart) {
+    daysDiv = 7;
+  }
+  const avgDay = wOut / daysDiv;
+  $('wInsight').innerHTML = `<span>${cmpHtml}</span><span>TB chi / В день: <b>${fmt(avgDay)} ${s}</b></span>`;
+
+  // Thanh tiến độ hạn mức chi tuần (nếu đã cài đặt)
+  const wLim = settings.weekBudget;
+  if (wLim > 0) {
+    const pct = (wOut / wLim) * 100;
+    const color = pct > 100 ? 'var(--out)' : pct >= 80 ? 'var(--warn)' : 'var(--in)';
+    const statusTxt = pct > 100
+      ? `<span class="over">⚠ vượt ${fmt(wOut - wLim)} ${s}</span>`
+      : `<small>(còn ${fmt(wLim - wOut)} ${s})</small>`;
+    $('wBudgetArea').innerHTML = `<div style="font-size:12px">Hạn mức tuần / Лимит: <b>${fmt(wOut)} / ${fmt(wLim)} ${s}</b> ${statusTxt}</div><div class="bar"><i style="width:${Math.min(pct, 100)}%;background:${color}"></i></div>`;
+  } else {
+    $('wBudgetArea').innerHTML = '';
+  }
+
+  // Biểu đồ 7 ngày trong tuần (T2 -> CN)
+  const days = [];
+  for (let idx = 0; idx < 7; idx++) {
+    const dStr = addDays(wStart, idx);
+    const dList = wTx.filter(t => t.date === dStr);
+    days.push({
+      d: dStr,
+      lbl: DAY_LABELS[idx],
+      lblRu: DAY_LABELS_RU[idx],
+      cnt: dList.length,
+      i: dList.filter(t => t.type === 'in').reduce((acc, t) => acc + val(t), 0),
+      o: dList.filter(t => t.type === 'out').reduce((acc, t) => acc + val(t), 0)
+    });
+  }
+  if (!days.some(x => x.d === weekDayFocus)) weekDayFocus = (wStart === curWeekStart) ? today : wStart;
+  const maxDay = Math.max(1, ...days.map(x => Math.max(x.i, x.o)));
+
+  $('wChart').innerHTML = days.map(x => `
+    <div class="col ${x.d === weekDayFocus ? 'active' : ''} ${x.d === today ? 'today' : ''}" onclick="selectWeekDay('${x.d}')">
+      <div class="pair">
+        <i style="height:${x.i / maxDay * 100}%;background:var(--in)"></i>
+        <i style="height:${x.o / maxDay * 100}%;background:var(--out)"></i>
+      </div>
+      <small>${x.lbl}</small>
+      <small style="margin-top:0;font-size:10px;font-weight:400">${x.d.slice(8, 10)}</small>
+    </div>`).join('');
+
+  const fd = days.find(x => x.d === weekDayFocus) || days[0];
+  $('wChartTip').innerHTML = `
+    <div>
+      <b>${fd.lbl}/${fd.lblRu} (${fmtDM(fd.d)})</b>:
+      <span class="in">+${fmt(fd.i)}</span> ·
+      <span class="out">−${fmt(fd.o)}</span> ${s}
+      <small>(${fd.cnt} gd)</small>
+    </div>
+    <button class="sec" style="padding:4px 9px;font-size:11px" onclick="openWeekTx()">Xem giao dịch tuần ➔</button>
+  `;
+
+  // Tóm tắt chi theo danh mục trong tuần
+  const wSpent = {};
+  wTx.filter(t => t.type === 'out').forEach(t => wSpent[t.cat] = (wSpent[t.cat] || 0) + val(t));
+  const topCats = Object.entries(wSpent).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  $('wCats').innerHTML = topCats.length
+    ? topCats.map(([c, v], idx) => {
+        const pct = wOut > 0 ? Math.round((v / wOut) * 100) : 0;
+        const col = PIE_COLORS[idx % PIE_COLORS.length];
+        return `<span class="w-pill"><i style="background:${col}"></i>${esc(c)}: <b>${fmt(v)} ${s}</b> <small>(${pct}%)</small></span>`;
+      }).join('')
+    : '<small>Tuần này chưa có khoản chi nào. / На этой неделе расходов нет.</small>';
 }
 
 // ---- Biểu đồ cột 6 tháng tương tác ----
@@ -847,11 +1482,11 @@ function calcWallets() {
 function renderBackupStatus() {
   const last = settings.lastBackup;
   $('bakInfo').textContent = last
-    ? `Lần sao lưu gần nhất / Последняя копия: ${last} (${tx.length} giao dịch)`
-    : `Chưa từng xuất file sao lưu (${tx.length} giao dịch). / Копия ещё не создавалась.`;
+    ? `Lần sao lưu gần nhất / Последняя копия: ${last} (${tx.length} giao dịch, ${debts.length} khoản nợ)`
+    : `Chưa từng xuất file sao lưu (${tx.length} giao dịch, ${debts.length} khoản nợ). / Копия ещё не создавалась.`;
 
   let needWarn = false;
-  if (tx.length >= 5) {
+  if (tx.length + debts.length >= 5) {
     if (!last) needWarn = true;
     else {
       const days = Math.floor((new Date(today) - new Date(last)) / 86400000);
@@ -866,6 +1501,7 @@ function render() {
   document.querySelectorAll('.cs').forEach(e => e.textContent = sy(settings.base));
   $('mLabel').textContent = sel.slice(5) + '/' + sel.slice(0, 4);
   renderBackupStatus();
+  renderCatManager();
 
   // Số dư ví
   const w = calcWallets();
@@ -906,7 +1542,20 @@ function render() {
   });
   $('cats').innerHTML = rows.join('') || '<small>Chưa có khoản chi. / Расходов нет.</small>';
 
-  // Lọc danh sách giao dịch trong tháng đang chọn
+  // Chuyển đổi phạm vi xem ở tab Giao dịch: Tháng vs Tuần
+  const wEnd = addDays(selWeek, 6);
+  const wRange = `${fmtDM(selWeek)}–${fmtDM(wEnd)}`;
+  $('listScopeChips').innerHTML =
+    `<button class="chip ${listScope === 'month' ? 'on' : ''}" onclick="setListScope('month')">Tháng ${sel.slice(5)}/${sel.slice(0, 4)}</button>` +
+    `<button class="chip ${listScope === 'week' ? 'on' : ''}" onclick="setListScope('week')">Tuần ${wRange}</button>`;
+  $('listWeekNav').style.display = listScope === 'week' ? 'flex' : 'none';
+  $('lwLabel').textContent = wRange;
+
+  const listBase = listScope === 'week'
+    ? tx.filter(t => t.date >= selWeek && t.date <= wEnd).sort((a, b) => b.date.localeCompare(a.date))
+    : cur;
+
+  // Lọc danh sách giao dịch trong phạm vi đang chọn (tháng hoặc tuần)
   const q = $('fSearch').value.trim().toLowerCase();
   const ft = $('fType').value;
   const fc = $('fCat').value;
@@ -914,7 +1563,7 @@ function render() {
   const isFiltered = q !== '' || ft !== 'all' || fc !== 'all' || fcur !== 'all';
   $('fReset').style.display = isFiltered ? 'inline-block' : 'none';
 
-  const filtered = cur.filter(t => {
+  const filtered = listBase.filter(t => {
     if (ft !== 'all' && t.type !== ft) return false;
     if (fc !== 'all') {
       if (t.type === 'xfer' || t.cat !== fc) return false;
@@ -933,7 +1582,7 @@ function render() {
 
   const fIn = filtered.filter(t => t.type === 'in').reduce((s, t) => s + val(t), 0);
   const fOut = filtered.filter(t => t.type === 'out').reduce((s, t) => s + val(t), 0);
-  $('fMeta').innerHTML = `<span>Hiển thị / Показано: <b>${filtered.length}</b>/${cur.length}</span>` +
+  $('fMeta').innerHTML = `<span>Hiển thị / Показано: <b>${filtered.length}</b>/${listBase.length}</span>` +
     `<span><b class="in">+${fmt(fIn)}</b> · <b class="out">−${fmt(fOut)}</b> ${sy(settings.base)}</span>`;
 
   $('list').innerHTML = filtered.map(t => {
@@ -961,9 +1610,9 @@ function render() {
         <button class="icon-btn" title="Xóa / Удалить" onclick="del(${t.id})">✕</button>
       </div>
     </div>`;
-  }).join('') || (cur.length ? '<small>Không tìm thấy giao dịch phù hợp. / Ничего не найдено.</small>' : '<small>Chưa có giao dịch. Bấm nút + ở góc phải. / Нажмите + справа.</small>');
+  }).join('') || (listBase.length ? '<small>Không tìm thấy giao dịch phù hợp. / Ничего не найдено.</small>' : '<small>Chưa có giao dịch trong kỳ này. Bấm nút + ở góc phải. / Операций нет.</small>');
 
-  renderChart(); renderGoals(); renderRecs();
+  renderWeekly(); renderChart(); renderGoals(); renderRecs(); renderDebts();
 }
 function del(id) {
   if (!confirm('Xóa giao dịch này? / Удалить эту операцию?')) return;
@@ -994,13 +1643,20 @@ $('add').onclick = () => {
     if (t.type === 'out' && budget[t.cat]) {
       const m = date.slice(0, 7);
       const total = tx.filter(x => x.type === 'out' && x.cat === t.cat && x.date.startsWith(m)).reduce((s, x) => s + val(x), 0);
-      if (total > budget[t.cat]) alert(`⚠ "${t.cat}" đã vượt ngân sách!\nКатегория «${t.cat}» превысила лимит!`);
+      if (total > budget[t.cat]) alert(`⚠ "${t.cat}" đã vượt ngân sách tháng!\nКатегория «${t.cat}» превысила месячный лимит!`);
+    }
+    if (t.type === 'out' && settings.weekBudget > 0) {
+      const ws = getWeekStart(date), we = addDays(ws, 6);
+      const wTot = tx.filter(x => x.type === 'out' && x.date >= ws && x.date <= we).reduce((s, x) => s + val(x), 0);
+      if (wTot > settings.weekBudget) alert(`⚠ Chi tiêu tuần (${fmtDM(ws)}–${fmtDM(we)}) đã vượt hạn mức!\nНедельные расходы превысили лимит!`);
     }
   }
 
   $('amount').value = ''; $('note').value = '';
   sel = date.slice(0, 7);
   chartFocus = sel;
+  selWeek = getWeekStart(date);
+  weekDayFocus = date;
   save(); closeM(); render();
 };
 
@@ -1009,7 +1665,7 @@ async function exportJson() {
   settings.lastBackup = today;
   save();
   renderBackupStatus();
-  const json = JSON.stringify({ tx, budget, goals, recs, settings }, null, 2);
+  const json = JSON.stringify({ tx, budget, goals, recs, debts, settings }, null, 2);
   try {
     if (window.claude && window.claude.use) {
       const dl = await window.claude.use('downloads');
@@ -1034,14 +1690,16 @@ $('imp').onchange = e => {
       const d = JSON.parse(r.result);
       if (!Array.isArray(d.tx)) throw 0;
       const validTx = d.tx.filter(x => x && typeof x === 'object' && x.date && (x.type === 'xfer' || x.orig > 0 || x.amount > 0));
-      if (!confirm(`Tìm thấy ${validTx.length} giao dịch hợp lệ. Ghi đè dữ liệu hiện tại? / Найдено ${validTx.length} операций. Заменить текущие данные?`)) return;
-      tx = validTx; budget = d.budget || {}; goals = d.goals || []; recs = d.recs || []; settings = d.settings || {};
+      const impDebts = Array.isArray(d.debts) ? d.debts : [];
+      if (!confirm(`Tìm thấy ${validTx.length} giao dịch và ${impDebts.length} khoản nợ. Ghi đè dữ liệu hiện tại? / Найдено ${validTx.length} операций и ${impDebts.length} долгов. Заменить данные?`)) return;
+      tx = validTx; budget = d.budget || {}; goals = d.goals || []; recs = d.recs || []; debts = impDebts; settings = d.settings || {};
       normalize();
       applyTheme();
-      S.addCur = settings.base; S.rCur = settings.base;
+      S.addCur = settings.base; S.rCur = settings.base; S.debtCur = settings.base;
       S.addCat = getCats(S.addType)[0]; S.rCat = getCats(S.rType)[0];
       $('rate').value = settings.rate;
-      save(); renderCatManager(); drawSeg('sAddCur'); drawSeg('sRCur'); drawSeg('sAddCat'); drawSeg('sRCat'); drawBase(); buildBudgets(); render();
+      $('weekBudgetInput').value = settings.weekBudget || '';
+      save(); renderCatManager(); drawSeg('sAddCur'); drawSeg('sRCur'); drawSeg('sAddCat'); drawSeg('sRCat'); drawSeg('sDebtCur'); drawBase(); buildBudgets(); render();
     } catch (err) { alert('File không hợp lệ / Неверный файл'); }
   };
   r.readAsText(f);
@@ -1051,9 +1709,32 @@ $('imp').onchange = e => {
 applyRecurring();
 render();
 
-// PWA: chạy offline / работа офлайн
+// Làm mới bộ nhớ đệm PWA thủ công (giữ nguyên dữ liệu localStorage)
+async function forceRefreshApp() {
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+  } catch (e) {}
+  location.reload();
+}
+
+// PWA: chạy offline & tự động cập nhật bản mới / работа офлайн и автообновление
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (swReloaded) return;
+    swReloaded = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+    .then(reg => { reg.update().catch(() => {}); })
+    .catch(() => {});
 }
 </script>
 </body>
