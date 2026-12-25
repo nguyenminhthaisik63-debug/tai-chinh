@@ -26,7 +26,8 @@ main{flex:1;overflow-y:auto;padding:12px 12px 90px}
 .tab{display:none}.tab.show{display:block}
 nav{display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0)}
 nav button{flex:1;background:none;color:var(--muted);border:0;padding:7px 1px;font-size:10px;border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-nav button span{display:block;font-size:18px;margin-bottom:1px}
+nav button span{display:block;font-size:17px;margin-bottom:1px}
+@media (max-width:420px){nav button{font-size:9px;padding:6px 0}}
 nav button.on{color:var(--pri);font-weight:700}
 .fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(72px + env(safe-area-inset-bottom,0));width:56px;height:56px;border-radius:50%;font-size:30px;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:5}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
@@ -158,11 +159,31 @@ details.gh-help li{margin-bottom:3px}
 .sheet label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
 .sheet input:not([type="checkbox"]){width:100%;margin-top:4px}
 .sheet .big{font-size:22px;font-weight:700}
+/* Tab Kiến thức tài chính */
+.guide-card{border:1px solid var(--bd);border-radius:11px;background:var(--bg);margin-top:8px;overflow:hidden}
+.guide-card summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.guide-card summary::-webkit-details-marker{display:none}
+.guide-card summary::after{content:'▾';color:var(--muted);font-size:13px;transition:transform .15s}
+.guide-card[open] summary::after{transform:rotate(180deg)}
+.guide-body{padding:0 12px 12px;font-size:13px;line-height:1.55;color:var(--text);border-top:1px dashed var(--bd)}
+.guide-body p{margin:8px 0 0}
+.guide-body ul,.guide-body ol{margin:6px 0 0;padding-left:18px}
+.guide-body li{margin-bottom:4px}
+.guide-tip{margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(37,99,235,.09);border-left:3px solid var(--pri);font-size:12px}
+.guide-warn{margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(220,38,38,.09);border-left:3px solid var(--out);font-size:12px}
+.split-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
+.split-box{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 6px}
+.split-box small{display:block;font-size:11px;margin-bottom:2px}
+.split-box b{font-size:13px;word-break:break-word}
+.g-chk{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px;cursor:pointer}
+.g-chk:last-child{border:0}
+.g-chk input{width:17px;height:17px;margin:1px 0 0;flex:none;accent-color:var(--in)}
+.g-chk.done span{text-decoration:line-through;color:var(--muted)}
 </style>
 </head>
 <body>
 <header>
-  <b title="Phiên bản v7">💰 Tài chính / Финансы</b>
+  <b title="Phiên bản v8">💰 Tài chính / Финансы</b>
   <div class="hdr-right">
     <div class="mnav"><button class="sec" style="padding:6px 9px" id="prev">◀</button><span id="mLabel"></span><button class="sec" style="padding:6px 9px" id="next">▶</button></div>
     <button class="sync-btn" id="syncBtn" title="Đồng bộ GitHub / Синхронизация">☁️</button>
@@ -339,6 +360,64 @@ details.gh-help li{margin-bottom:3px}
     </div>
   </section>
 
+  <!-- Kiến thức quản lý tài chính cơ bản -->
+  <section class="tab" id="t-guide">
+    <!-- Công cụ chia ngân sách 50/30/20 -->
+    <div class="card">
+      <div class="head" style="flex-wrap:wrap">
+        <b>🧮 Chia ngân sách 50 / 30 / 20 (<span class="cs"></span>)</b>
+        <button class="sec" style="padding:5px 10px;font-size:12px" onclick="fillGuideIncome()">Lấy thu tháng này</button>
+      </div>
+      <small style="display:block;margin-top:4px">Nhập thu nhập 1 tháng để xem mức phân bổ chuẩn: 50% Thiết yếu · 30% Mong muốn · 20% Tiết kiệm &amp; Đầu tư.</small>
+      <div class="row">
+        <input id="g503020" type="number" min="0" step="any" inputmode="decimal" placeholder="Nhập thu nhập tháng...">
+      </div>
+      <div class="split-grid" id="g503020Res">
+        <div class="split-box"><small>50% Thiết yếu</small><b id="gNeed">0</b></div>
+        <div class="split-box"><small>30% Mong muốn</small><b class="warn" id="gWant">0</b></div>
+        <div class="split-box"><small>20% Tiết kiệm</small><b class="in" id="gSave">0</b></div>
+      </div>
+    </div>
+
+    <!-- Công cụ tính Quỹ khẩn cấp & Quy tắc 72 -->
+    <div class="card">
+      <b>🛡️ Tính Quỹ khẩn cấp &amp; Quy tắc 72</b>
+      <div class="row">
+        <div>
+          <small>Chi thiết yếu / tháng (<span class="cs"></span>)</small>
+          <input id="gEfNeed" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 10000" style="width:100%;margin-top:4px">
+        </div>
+        <div>
+          <small>Lãi suất đầu tư (%/năm)</small>
+          <input id="gR72" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 8" style="width:100%;margin-top:4px">
+        </div>
+      </div>
+      <div class="wallets" style="margin-top:8px">
+        <div class="wbox"><small>Quỹ khẩn cấp (3–6 tháng)</small><b class="in" id="gEfRes">—</b></div>
+        <div class="wbox"><small>Số năm nhân đôi tiền (72/r)</small><b style="color:var(--pri)" id="gR72Res">—</b></div>
+      </div>
+    </div>
+
+    <!-- Kho kiến thức nền tảng -->
+    <div class="card">
+      <div class="head">
+        <b>📚 Kiến thức tài chính cơ bản / Основы финансов</b>
+      </div>
+      <div class="chips" id="guideTopicChips"></div>
+      <div id="guideList"></div>
+    </div>
+
+    <!-- Checklist thực hành 5 bước -->
+    <div class="card">
+      <div class="head">
+        <b>✅ Lộ trình 5 bước áp dụng ngay</b>
+        <small id="gChkMeta">0/5</small>
+      </div>
+      <div class="bar" style="margin-top:8px"><i id="gChkBar" style="width:0%;background:var(--in)"></i></div>
+      <div id="gChecklist"></div>
+    </div>
+  </section>
+
   <!-- Cài đặt -->
   <section class="tab" id="t-set">
     <div class="card">
@@ -427,7 +506,7 @@ details.gh-help li{margin-bottom:3px}
       <small id="bakInfo" style="display:block;margin-top:6px"></small>
     </div>
     <div class="card">
-      <b>🔄 Cập nhật ứng dụng / Обновление (v7)</b>
+      <b>🔄 Cập nhật ứng dụng / Обновление (v8)</b>
       <div class="row">
         <button class="sec" onclick="forceRefreshApp()">Tải lại bản mới nhất / Обновить кэш</button>
       </div>
@@ -444,6 +523,7 @@ details.gh-help li{margin-bottom:3px}
   <button data-tab="debts"><span>🤝</span>Sổ nợ</button>
   <button data-tab="goals"><span>🎯</span>Mục tiêu</button>
   <button data-tab="rec"><span>🔁</span>Định kỳ</button>
+  <button data-tab="guide"><span>📚</span>Kiến thức</button>
   <button data-tab="set"><span>⚙️</span>Cài đặt</button>
 </nav>
 
@@ -617,6 +697,7 @@ function normalize() {
   if (!settings.theme) settings.theme = 'auto';
   if (!Array.isArray(settings.catsOut) || !settings.catsOut.length) settings.catsOut = [...DEF_CATS_OUT];
   if (!Array.isArray(settings.catsIn) || !settings.catsIn.length) settings.catsIn = [...DEF_CATS_IN];
+  if (!settings.guideChecks || typeof settings.guideChecks !== 'object') settings.guideChecks = {};
   if (!Array.isArray(debts)) debts = [];
   if (!Array.isArray(templates)) templates = [];
   templates.forEach(t => {
@@ -1009,7 +1090,7 @@ function buildSyncPayload() {
   delete cleanSettings.token;
   delete cleanSettings.ghToken;
   return {
-    version: 7,
+    version: 8,
     updatedAt: settings.updatedAt || new Date().toISOString(),
     tx, budget, goals, recs, debts, templates, settings: cleanSettings
   };
@@ -1806,7 +1887,202 @@ $('rAdd').onclick = () => {
   if (!amount || amount <= 0 || !day || day < 1 || day > 28) return;
   recs.push({ id: Date.now(), type: S.rType, amount, cur: S.rCur, cat: S.rCat, day, note: $('rNote').value.trim(), start: curMonth });
   $('rAmount').value = ''; $('rDay').value = ''; $('rNote').value = '';
-  applyRecurring(); save(); closeM(); render();
+  // ---- Tab Kiến thức quản lý tài chính cơ bản ----
+let guideTopic = 'all';
+const GUIDE_TOPICS = [
+  ['all', 'Tất cả'],
+  ['budget', '💰 Ngân sách'],
+  ['safety', '🛡️ Phòng vệ'],
+  ['debt', '🤝 Nợ'],
+  ['invest', '📈 Đầu tư']
+];
+
+const GUIDE_ARTICLES = [
+  {
+    topic: 'budget',
+    title: '1. Quy tắc 50 / 30 / 20 & Nguyên tắc "Trả cho bản thân trước"',
+    body: `
+      <p><b>Quy tắc 50/30/20</b> là khung phân bổ thu nhập sau thuế dễ áp dụng nhất cho người mới:</p>
+      <ul>
+        <li><b>50% Nhu cầu thiết yếu (Needs):</b> Tiền nhà, điện nước, ăn uống cơ bản, đi lại, học tập, bảo hiểm bắt buộc.</li>
+        <li><b>30% Mong muốn (Wants):</b> Ăn ngoài, cà phê, giải trí, mua sắm nâng cấp, du lịch.</li>
+        <li><b>20% Tiết kiệm &amp; Đầu tư (Savings):</b> Quỹ khẩn cấp, trả nợ sớm, đầu tư sinh lời dài hạn.</li>
+      </ul>
+      <div class="guide-tip"><b>💡 Mẹo vàng — Trả cho bản thân trước:</b> Ngay khi nhận lương/học bổng, hãy chuyển ngay 10–20% sang khoản tiết kiệm hoặc mục tiêu trước khi chi tiêu phần còn lại. Đừng đợi cuối tháng "còn dư mới để dành".</div>
+    `
+  },
+  {
+    topic: 'budget',
+    title: '2. Kiểm soát dòng tiền & Quy tắc 48 giờ chống mua bốc đồng',
+    body: `
+      <p>Nhiều người kiếm khá nhưng vẫn rỗng túi do <b>"hiệu ứng Latte"</b> — những khoản chi nhỏ lẻ hằng ngày cộng dồn lại thành số tiền lớn.</p>
+      <ul>
+        <li><b>Ghi chép đều đặn:</b> Dùng nút <b>Nhập nhanh 1 chạm</b> ở tab Tổng quan để ghi ngay khi vừa tiêu tiền.</li>
+        <li><b>Phân biệt Cần vs Muốn:</b> Trước khi mua, tự hỏi "Không có món này tuần tới mình có sống ổn không?"</li>
+        <li><b>Quy tắc 48 giờ:</b> Với món đồ không thiết yếu có giá trị tương đối lớn, hãy để vào giỏ hàng và đợi 48 giờ. Hơn 70% trường hợp bạn sẽ thấy không cần mua nữa.</li>
+        <li><b>Tránh lạm phát lối sống:</b> Khi thu nhập tăng, chỉ nâng mức sống tối đa 30–40% phần tăng thêm; phần còn lại dồn vào tiết kiệm/đầu tư.</li>
+      </ul>
+    `
+  },
+  {
+    topic: 'budget',
+    title: '3. Phương pháp 6 chiếc lọ (JARS) khi muốn chia chi tiết hơn',
+    body: `
+      <p>Nếu 50/30/20 còn quá rộng, bạn có thể tham khảo mô hình 6 quỹ của T. Harv Eker:</p>
+      <ul>
+        <li><b>55% Thiết yếu (NEC):</b> Sinh hoạt phí hằng ngày.</li>
+        <li><b>10% Tự do tài chính (FFA):</b> Chỉ dùng để đầu tư tạo thu nhập thụ động, không tiêu vào gốc.</li>
+        <li><b>10% Tiết kiệm dài hạn (LTSS):</b> Mua laptop, xe, dự phòng lớn.</li>
+        <li><b>10% Giáo dục (EDU):</b> Sách, khóa học, kỹ năng tăng thu nhập.</li>
+        <li><b>10% Hưởng thụ (PLAY):</b> Tự thưởng để duy trì động lực.</li>
+        <li><b>5% Cho đi (GIVE):</b> Quà tặng gia đình, thiện nguyện.</li>
+      </ul>
+      <div class="guide-tip"><b>💡 Linh hoạt:</b> Không cần cứng nhắc đúng từng % — sinh viên hoặc người thu nhập mới khởi đầu có thể điều chỉnh Thiết yếu lên 60–70% nhưng luôn giữ thói quen trích tối thiểu 10% tiết kiệm.</div>
+    `
+  },
+  {
+    topic: 'safety',
+    title: '4. Quỹ khẩn cấp (Emergency Fund) — Tấm khiên bắt buộc',
+    body: `
+      <p><b>Quỹ khẩn cấp</b> là số tiền tương đương <b>3 đến 6 tháng chi phí sinh hoạt thiết yếu</b>, luôn sẵn sàng khi có biến cố (mất việc, ốm đau, hỏng thiết bị làm việc, biến động tỷ giá).</p>
+      <ul>
+        <li><b>Để ở đâu?</b> Nơi an toàn, rút được ngay trong 24 giờ (tiền gửi tiết kiệm linh hoạt, tài khoản ngân hàng riêng biệt).</li>
+        <li><b>Quy tắc dùng:</b> Chỉ rút khi thực sự khẩn cấp — KHÔNG dùng để săn sale, đi chơi hay đầu tư mạo hiểm.</li>
+        <li><b>Thứ tự ưu tiên:</b> Luôn xây xong ít nhất 3 tháng Quỹ khẩn cấp rồi mới bắt đầu đầu tư rủi ro.</li>
+      </ul>
+    `
+  },
+  {
+    topic: 'safety',
+    title: '5. Quản trị rủi ro & Đa dạng hóa (đặc biệt khi dùng 2 tiền tệ)',
+    body: `
+      <ul>
+        <li><b>Bảo hiểm y tế / sức khỏe:</b> Một lần nằm viện bất ngờ có thể xóa sạch nhiều năm tiết kiệm. Luôn đảm bảo có bảo hiểm y tế cơ bản.</li>
+        <li><b>Không bỏ hết trứng vào một giỏ:</b> Nếu bạn sống/làm việc giữa 2 đồng tiền (như RUB &amp; VND), nên chia dự trữ hợp lý theo nơi bạn chi tiêu chính để giảm rủi ro tỷ giá.</li>
+        <li><b>Chống lừa đảo tài chính:</b> Mọi lời mời "lãi cam kết 20–50%/tháng", "nạp tiền làm nhiệm vụ hoàn hoa hồng", "đầu tư chắc thắng 100%" đều có dấu hiệu lừa đảo.</li>
+      </ul>
+      <div class="guide-warn"><b>⚠️ Cảnh giác:</b> Không bao giờ vay tiền để đầu tư vào thứ bạn chưa hiểu rõ cơ chế sinh lời.</div>
+    `
+  },
+  {
+    topic: 'debt',
+    title: '6. Phân biệt Nợ tốt – Nợ xấu & 2 cách thoát nợ hiệu quả',
+    body: `
+      <ul>
+        <li><b>Nợ tốt:</b> Vay với lãi suất hợp lý để tạo ra tài sản hoặc tăng thu nhập (học kỹ năng, công cụ làm việc có kế hoạch hoàn vốn rõ ràng).</li>
+        <li><b>Nợ xấu:</b> Vay mua tiêu sản mất giá nhanh (điện thoại đời mới, du lịch trả góp lãi cao, nợ thẻ tín dụng quá hạn).</li>
+      </ul>
+      <p><b>Hai chiến lược trả nợ kinh điển:</b></p>
+      <ol>
+        <li><b>Quả cầu tuyết (Snowball):</b> Trả tối thiểu các khoản khác, dồn toàn lực xóa dứt khoản nợ <b>nhỏ nhất</b> trước → tạo cảm giác chiến thắng, dễ duy trì.</li>
+        <li><b>Tuyết lở (Avalanche):</b> Dồn toàn lực trả khoản nợ có <b>lãi suất cao nhất</b> trước → tiết kiệm tối đa tiền lãi về mặt toán học.</li>
+      </ol>
+      <div class="guide-tip"><b>💡 Giới hạn an toàn:</b> Tổng tiền trả nợ hằng tháng không nên vượt quá <b>30–35%</b> thu nhập ròng.</div>
+    `
+  },
+  {
+    topic: 'invest',
+    title: '7. Lạm phát, Lãi kép & Quy tắc 72',
+    body: `
+      <ul>
+        <li><b>Lạm phát:</b> Nếu lạm phát 4%/năm, 100 triệu để yên trong tủ sau 10 năm chỉ còn sức mua tương đương ~67 triệu. Vì vậy tiền nhàn rỗi dài hạn cần được đầu tư sinh lời.</li>
+        <li><b>Lãi kép (Compound Interest):</b> Lãi sinh ra tiếp tục được cộng vào gốc để đẻ thêm lãi. Thời gian càng dài, đường cong tăng trưởng càng dốc.</li>
+        <li><b>Quy tắc 72:</b> Lấy <b>72 chia cho lãi suất (%/năm)</b> ra số năm để tiền của bạn nhân đôi. Ví dụ: lãi 9%/năm → khoảng 8 năm sẽ gấp đôi tài sản.</li>
+      </ul>
+    `
+  },
+  {
+    topic: 'invest',
+    title: '8. Tháp tài sản & Nguyên tắc đầu tư cho người mới',
+    body: `
+      <p>Xây tài sản giống như xây nhà — phải chắc phần móng trước khi xây tầng cao:</p>
+      <ol>
+        <li><b>Tầng móng (An toàn):</b> Quỹ khẩn cấp 3–6 tháng + Bảo hiểm y tế + Không nợ xấu lãi cao.</li>
+        <li><b>Tầng giữa (Tăng trưởng ổn định):</b> Tiết kiệm kỳ hạn, trái phiếu uy tín, chứng chỉ quỹ mở / ETF chỉ số theo chiến lược <b>DCA</b> (mua đều đặn một số tiền cố định mỗi tháng để trung bình giá).</li>
+        <li><b>Tầng đỉnh (Rủi ro cao):</b> Cổ phiếu đơn lẻ, crypto, kinh doanh mạo hiểm — chỉ nên chiếm phần nhỏ (thường &lt;10–20% danh mục) bằng số tiền bạn sẵn sàng chấp nhận biến động mạnh.</li>
+      </ol>
+      <div class="guide-tip"><b>💡 Khoản đầu tư sinh lời cao nhất khi vốn còn nhỏ:</b> Chính là đầu tư vào <b>kỹ năng tạo thu nhập</b> (ngoại ngữ, chuyên môn, bán hàng, công cụ số/AI) — vì tăng thu nhập giúp bạn có dòng tiền dư nhanh hơn nhiều so với chỉ cắt giảm chi tiêu.</div>
+    `
+  }
+];
+
+const GUIDE_CHECKLIST = [
+  { id: 'c1', text: 'Ghi chép đủ mọi khoản thu & chi liên tục trong 30 ngày đầu để biết tiền đi đâu.' },
+  { id: 'c2', text: 'Thiết lập hạn mức chi tuần & hạn mức danh mục trong tab ⚙️ Cài đặt.' },
+  { id: 'c3', text: 'Tạo mục tiêu "Quỹ khẩn cấp (3–6 tháng chi phí)" trong tab 🎯 Mục tiêu.' },
+  { id: 'c4', text: 'Ghi rõ mọi khoản vay / cho vay vào tab 🤝 Sổ nợ để không bỏ sót hạn trả.' },
+  { id: 'c5', text: 'Dành 5 phút cuối mỗi tuần xem lại Tổng kết tuần và điều chỉnh thói quen chi.' }
+];
+
+function updateGuideCalcs() {
+  const s = sy(settings.base);
+  const inc = parseFloat($('g503020').value) || 0;
+  $('gNeed').textContent = inc > 0 ? `${fmt(inc * 0.5)} ${s}` : `0 ${s}`;
+  $('gWant').textContent = inc > 0 ? `${fmt(inc * 0.3)} ${s}` : `0 ${s}`;
+  $('gSave').textContent = inc > 0 ? `${fmt(inc * 0.2)} ${s}` : `0 ${s}`;
+
+  const ef = parseFloat($('gEfNeed').value) || 0;
+  $('gEfRes').textContent = ef > 0 ? `${fmt(ef * 3)} – ${fmt(ef * 6)} ${s}` : '—';
+
+  const r = parseFloat($('gR72').value) || 0;
+  $('gR72Res').textContent = r > 0 ? `~${r2(72 / r)} năm` : '—';
+}
+
+function fillGuideIncome() {
+  const curIn = tx.filter(t => t.type === 'in' && t.date.startsWith(sel)).reduce((acc, t) => acc + val(t), 0);
+  if (curIn <= 0) {
+    showToast('Tháng đang chọn chưa có khoản thu nào. Hãy nhập tay thu nhập của bạn!');
+    return;
+  }
+  $('g503020').value = settings.base === 'VND' ? Math.round(curIn) : r2(curIn);
+  updateGuideCalcs();
+}
+
+function toggleGuideCheck(id) {
+  if (!settings.guideChecks) settings.guideChecks = {};
+  settings.guideChecks[id] = !settings.guideChecks[id];
+  save();
+  renderGuideChecklist();
+}
+
+function renderGuideChecklist() {
+  const checks = settings.guideChecks || {};
+  const doneCnt = GUIDE_CHECKLIST.filter(x => checks[x.id]).length;
+  const pct = Math.round((doneCnt / GUIDE_CHECKLIST.length) * 100);
+  $('gChkMeta').textContent = `${doneCnt}/${GUIDE_CHECKLIST.length} (${pct}%)`;
+  $('gChkBar').style.width = `${pct}%`;
+  $('gChecklist').innerHTML = GUIDE_CHECKLIST.map(x => `
+    <label class="g-chk ${checks[x.id] ? 'done' : ''}">
+      <input type="checkbox" ${checks[x.id] ? 'checked' : ''} onchange="toggleGuideCheck('${x.id}')">
+      <span>${esc(x.text)}</span>
+    </label>
+  `).join('');
+}
+
+function renderGuide() {
+  $('guideTopicChips').innerHTML = GUIDE_TOPICS.map(([v, l]) =>
+    `<button class="chip ${guideTopic === v ? 'on' : ''}" data-v="${v}">${l}</button>`
+  ).join('');
+  $('guideTopicChips').querySelectorAll('button').forEach(b => b.onclick = () => {
+    guideTopic = b.dataset.v;
+    renderGuide();
+  });
+
+  const items = guideTopic === 'all' ? GUIDE_ARTICLES : GUIDE_ARTICLES.filter(a => a.topic === guideTopic);
+  $('guideList').innerHTML = items.map((a, idx) => `
+    <details class="guide-card" ${idx === 0 ? 'open' : ''}>
+      <summary>${a.title}</summary>
+      <div class="guide-body">${a.body}</div>
+    </details>
+  `).join('');
+
+  updateGuideCalcs();
+  renderGuideChecklist();
+}
+
+['g503020', 'gEfNeed', 'gR72'].forEach(id => $(id).addEventListener('input', updateGuideCalcs));
+
+applyRecurring(); save(); closeM(); render();
 };
 function delRec(id) { recs = recs.filter(r => r.id !== id); save(); render(); }
 function renderRecs() {
@@ -2249,7 +2525,7 @@ function render() {
     </div>`;
   }).join('') || (listBase.length ? '<small>Không tìm thấy giao dịch phù hợp. / Ничего не найдено.</small>' : '<small>Chưa có giao dịch trong kỳ này. Bấm nút + ở góc phải. / Операций нет.</small>');
 
-  renderTemplates(); renderWeekly(); renderChart(); renderGoals(); renderRecs(); renderDebts();
+  renderTemplates(); renderWeekly(); renderChart(); renderGoals(); renderRecs(); renderDebts(); renderGuide();
 }
 function del(id) {
   if (!confirm('Xóa giao dịch này? / Удалить эту операцию?')) return;
@@ -2302,7 +2578,7 @@ async function exportJson() {
   settings.lastBackup = today;
   save();
   renderBackupStatus();
-  const json = JSON.stringify({ version: 7, updatedAt: settings.updatedAt || new Date().toISOString(), tx, budget, goals, recs, debts, templates, settings }, null, 2);
+  const json = JSON.stringify({ version: 8, updatedAt: settings.updatedAt || new Date().toISOString(), tx, budget, goals, recs, debts, templates, settings }, null, 2);
   try {
     if (window.claude && window.claude.use) {
       const dl = await window.claude.use('downloads');
@@ -2336,6 +2612,201 @@ $('imp').onchange = e => {
   r.readAsText(f);
   e.target.value = '';
 };
+
+// ---- Tab Kiến thức quản lý tài chính cơ bản ----
+let guideTopic = 'all';
+const GUIDE_TOPICS = [
+  ['all', 'Tất cả'],
+  ['budget', '💰 Ngân sách'],
+  ['safety', '🛡️ Phòng vệ'],
+  ['debt', '🤝 Nợ'],
+  ['invest', '📈 Đầu tư']
+];
+
+const GUIDE_ARTICLES = [
+  {
+    topic: 'budget',
+    title: '1. Quy tắc 50 / 30 / 20 & Nguyên tắc "Trả cho bản thân trước"',
+    body: `
+      <p><b>Quy tắc 50/30/20</b> là khung phân bổ thu nhập sau thuế dễ áp dụng nhất cho người mới:</p>
+      <ul>
+        <li><b>50% Nhu cầu thiết yếu (Needs):</b> Tiền nhà, điện nước, ăn uống cơ bản, đi lại, học tập, bảo hiểm bắt buộc.</li>
+        <li><b>30% Mong muốn (Wants):</b> Ăn ngoài, cà phê, giải trí, mua sắm nâng cấp, du lịch.</li>
+        <li><b>20% Tiết kiệm &amp; Đầu tư (Savings):</b> Quỹ khẩn cấp, trả nợ sớm, đầu tư sinh lời dài hạn.</li>
+      </ul>
+      <div class="guide-tip"><b>💡 Mẹo vàng — Trả cho bản thân trước:</b> Ngay khi nhận lương/học bổng, hãy chuyển ngay 10–20% sang khoản tiết kiệm hoặc mục tiêu trước khi chi tiêu phần còn lại. Đừng đợi cuối tháng "còn dư mới để dành".</div>
+    `
+  },
+  {
+    topic: 'budget',
+    title: '2. Kiểm soát dòng tiền & Quy tắc 48 giờ chống mua bốc đồng',
+    body: `
+      <p>Nhiều người kiếm khá nhưng vẫn rỗng túi do <b>"hiệu ứng Latte"</b> — những khoản chi nhỏ lẻ hằng ngày cộng dồn lại thành số tiền lớn.</p>
+      <ul>
+        <li><b>Ghi chép đều đặn:</b> Dùng nút <b>Nhập nhanh 1 chạm</b> ở tab Tổng quan để ghi ngay khi vừa tiêu tiền.</li>
+        <li><b>Phân biệt Cần vs Muốn:</b> Trước khi mua, tự hỏi "Không có món này tuần tới mình có sống ổn không?"</li>
+        <li><b>Quy tắc 48 giờ:</b> Với món đồ không thiết yếu có giá trị tương đối lớn, hãy để vào giỏ hàng và đợi 48 giờ. Hơn 70% trường hợp bạn sẽ thấy không cần mua nữa.</li>
+        <li><b>Tránh lạm phát lối sống:</b> Khi thu nhập tăng, chỉ nâng mức sống tối đa 30–40% phần tăng thêm; phần còn lại dồn vào tiết kiệm/đầu tư.</li>
+      </ul>
+    `
+  },
+  {
+    topic: 'budget',
+    title: '3. Phương pháp 6 chiếc lọ (JARS) khi muốn chia chi tiết hơn',
+    body: `
+      <p>Nếu 50/30/20 còn quá rộng, bạn có thể tham khảo mô hình 6 quỹ của T. Harv Eker:</p>
+      <ul>
+        <li><b>55% Thiết yếu (NEC):</b> Sinh hoạt phí hằng ngày.</li>
+        <li><b>10% Tự do tài chính (FFA):</b> Chỉ dùng để đầu tư tạo thu nhập thụ động, không tiêu vào gốc.</li>
+        <li><b>10% Tiết kiệm dài hạn (LTSS):</b> Mua laptop, xe, dự phòng lớn.</li>
+        <li><b>10% Giáo dục (EDU):</b> Sách, khóa học, kỹ năng tăng thu nhập.</li>
+        <li><b>10% Hưởng thụ (PLAY):</b> Tự thưởng để duy trì động lực.</li>
+        <li><b>5% Cho đi (GIVE):</b> Quà tặng gia đình, thiện nguyện.</li>
+      </ul>
+      <div class="guide-tip"><b>💡 Linh hoạt:</b> Không cần cứng nhắc đúng từng % — sinh viên hoặc người thu nhập mới khởi đầu có thể điều chỉnh Thiết yếu lên 60–70% nhưng luôn giữ thói quen trích tối thiểu 10% tiết kiệm.</div>
+    `
+  },
+  {
+    topic: 'safety',
+    title: '4. Quỹ khẩn cấp (Emergency Fund) — Tấm khiên bắt buộc',
+    body: `
+      <p><b>Quỹ khẩn cấp</b> là số tiền tương đương <b>3 đến 6 tháng chi phí sinh hoạt thiết yếu</b>, luôn sẵn sàng khi có biến cố (mất việc, ốm đau, hỏng thiết bị làm việc, biến động tỷ giá).</p>
+      <ul>
+        <li><b>Để ở đâu?</b> Nơi an toàn, rút được ngay trong 24 giờ (tiền gửi tiết kiệm linh hoạt, tài khoản ngân hàng riêng biệt).</li>
+        <li><b>Quy tắc dùng:</b> Chỉ rút khi thực sự khẩn cấp — KHÔNG dùng để săn sale, đi chơi hay đầu tư mạo hiểm.</li>
+        <li><b>Thứ tự ưu tiên:</b> Luôn xây xong ít nhất 3 tháng Quỹ khẩn cấp rồi mới bắt đầu đầu tư rủi ro.</li>
+      </ul>
+    `
+  },
+  {
+    topic: 'safety',
+    title: '5. Quản trị rủi ro & Đa dạng hóa (đặc biệt khi dùng 2 tiền tệ)',
+    body: `
+      <ul>
+        <li><b>Bảo hiểm y tế / sức khỏe:</b> Một lần nằm viện bất ngờ có thể xóa sạch nhiều năm tiết kiệm. Luôn đảm bảo có bảo hiểm y tế cơ bản.</li>
+        <li><b>Không bỏ hết trứng vào một giỏ:</b> Nếu bạn sống/làm việc giữa 2 đồng tiền (như RUB &amp; VND), nên chia dự trữ hợp lý theo nơi bạn chi tiêu chính để giảm rủi ro tỷ giá.</li>
+        <li><b>Chống lừa đảo tài chính:</b> Mọi lời mời "lãi cam kết 20–50%/tháng", "nạp tiền làm nhiệm vụ hoàn hoa hồng", "đầu tư chắc thắng 100%" đều có dấu hiệu lừa đảo.</li>
+      </ul>
+      <div class="guide-warn"><b>⚠️ Cảnh giác:</b> Không bao giờ vay tiền để đầu tư vào thứ bạn chưa hiểu rõ cơ chế sinh lời.</div>
+    `
+  },
+  {
+    topic: 'debt',
+    title: '6. Phân biệt Nợ tốt – Nợ xấu & 2 cách thoát nợ hiệu quả',
+    body: `
+      <ul>
+        <li><b>Nợ tốt:</b> Vay với lãi suất hợp lý để tạo ra tài sản hoặc tăng thu nhập (học kỹ năng, công cụ làm việc có kế hoạch hoàn vốn rõ ràng).</li>
+        <li><b>Nợ xấu:</b> Vay mua tiêu sản mất giá nhanh (điện thoại đời mới, du lịch trả góp lãi cao, nợ thẻ tín dụng quá hạn).</li>
+      </ul>
+      <p><b>Hai chiến lược trả nợ kinh điển:</b></p>
+      <ol>
+        <li><b>Quả cầu tuyết (Snowball):</b> Trả tối thiểu các khoản khác, dồn toàn lực xóa dứt khoản nợ <b>nhỏ nhất</b> trước → tạo cảm giác chiến thắng, dễ duy trì.</li>
+        <li><b>Tuyết lở (Avalanche):</b> Dồn toàn lực trả khoản nợ có <b>lãi suất cao nhất</b> trước → tiết kiệm tối đa tiền lãi về mặt toán học.</li>
+      </ol>
+      <div class="guide-tip"><b>💡 Giới hạn an toàn:</b> Tổng tiền trả nợ hằng tháng không nên vượt quá <b>30–35%</b> thu nhập ròng.</div>
+    `
+  },
+  {
+    topic: 'invest',
+    title: '7. Lạm phát, Lãi kép & Quy tắc 72',
+    body: `
+      <ul>
+        <li><b>Lạm phát:</b> Nếu lạm phát 4%/năm, 100 triệu để yên trong tủ sau 10 năm chỉ còn sức mua tương đương ~67 triệu. Vì vậy tiền nhàn rỗi dài hạn cần được đầu tư sinh lời.</li>
+        <li><b>Lãi kép (Compound Interest):</b> Lãi sinh ra tiếp tục được cộng vào gốc để đẻ thêm lãi. Thời gian càng dài, đường cong tăng trưởng càng dốc.</li>
+        <li><b>Quy tắc 72:</b> Lấy <b>72 chia cho lãi suất (%/năm)</b> ra số năm để tiền của bạn nhân đôi. Ví dụ: lãi 9%/năm → khoảng 8 năm sẽ gấp đôi tài sản.</li>
+      </ul>
+    `
+  },
+  {
+    topic: 'invest',
+    title: '8. Tháp tài sản & Nguyên tắc đầu tư cho người mới',
+    body: `
+      <p>Xây tài sản giống như xây nhà — phải chắc phần móng trước khi xây tầng cao:</p>
+      <ol>
+        <li><b>Tầng móng (An toàn):</b> Quỹ khẩn cấp 3–6 tháng + Bảo hiểm y tế + Không nợ xấu lãi cao.</li>
+        <li><b>Tầng giữa (Tăng trưởng ổn định):</b> Tiết kiệm kỳ hạn, trái phiếu uy tín, chứng chỉ quỹ mở / ETF chỉ số theo chiến lược <b>DCA</b> (mua đều đặn một số tiền cố định mỗi tháng để trung bình giá).</li>
+        <li><b>Tầng đỉnh (Rủi ro cao):</b> Cổ phiếu đơn lẻ, crypto, kinh doanh mạo hiểm — chỉ nên chiếm phần nhỏ (thường &lt;10–20% danh mục) bằng số tiền bạn sẵn sàng chấp nhận biến động mạnh.</li>
+      </ol>
+      <div class="guide-tip"><b>💡 Khoản đầu tư sinh lời cao nhất khi vốn còn nhỏ:</b> Chính là đầu tư vào <b>kỹ năng tạo thu nhập</b> (ngoại ngữ, chuyên môn, bán hàng, công cụ số/AI) — vì tăng thu nhập giúp bạn có dòng tiền dư nhanh hơn nhiều so với chỉ cắt giảm chi tiêu.</div>
+    `
+  }
+];
+
+const GUIDE_CHECKLIST = [
+  { id: 'c1', text: 'Ghi chép đủ mọi khoản thu & chi liên tục trong 30 ngày đầu để biết tiền đi đâu.' },
+  { id: 'c2', text: 'Thiết lập hạn mức chi tuần & hạn mức danh mục trong tab ⚙️ Cài đặt.' },
+  { id: 'c3', text: 'Tạo mục tiêu "Quỹ khẩn cấp (3–6 tháng chi phí)" trong tab 🎯 Mục tiêu.' },
+  { id: 'c4', text: 'Ghi rõ mọi khoản vay / cho vay vào tab 🤝 Sổ nợ để không bỏ sót hạn trả.' },
+  { id: 'c5', text: 'Dành 5 phút cuối mỗi tuần xem lại Tổng kết tuần và điều chỉnh thói quen chi.' }
+];
+
+function updateGuideCalcs() {
+  const s = sy(settings.base);
+  const inc = parseFloat($('g503020').value) || 0;
+  $('gNeed').textContent = inc > 0 ? `${fmt(inc * 0.5)} ${s}` : `0 ${s}`;
+  $('gWant').textContent = inc > 0 ? `${fmt(inc * 0.3)} ${s}` : `0 ${s}`;
+  $('gSave').textContent = inc > 0 ? `${fmt(inc * 0.2)} ${s}` : `0 ${s}`;
+
+  const ef = parseFloat($('gEfNeed').value) || 0;
+  $('gEfRes').textContent = ef > 0 ? `${fmt(ef * 3)} – ${fmt(ef * 6)} ${s}` : '—';
+
+  const r = parseFloat($('gR72').value) || 0;
+  $('gR72Res').textContent = r > 0 ? `~${r2(72 / r)} năm` : '—';
+}
+
+function fillGuideIncome() {
+  const curIn = tx.filter(t => t.type === 'in' && t.date.startsWith(sel)).reduce((acc, t) => acc + val(t), 0);
+  if (curIn <= 0) {
+    showToast('Tháng đang chọn chưa có khoản thu nào. Hãy nhập tay thu nhập của bạn!');
+    return;
+  }
+  $('g503020').value = settings.base === 'VND' ? Math.round(curIn) : r2(curIn);
+  updateGuideCalcs();
+}
+
+function toggleGuideCheck(id) {
+  if (!settings.guideChecks) settings.guideChecks = {};
+  settings.guideChecks[id] = !settings.guideChecks[id];
+  save();
+  renderGuideChecklist();
+}
+
+function renderGuideChecklist() {
+  const checks = settings.guideChecks || {};
+  const doneCnt = GUIDE_CHECKLIST.filter(x => checks[x.id]).length;
+  const pct = Math.round((doneCnt / GUIDE_CHECKLIST.length) * 100);
+  $('gChkMeta').textContent = `${doneCnt}/${GUIDE_CHECKLIST.length} (${pct}%)`;
+  $('gChkBar').style.width = `${pct}%`;
+  $('gChecklist').innerHTML = GUIDE_CHECKLIST.map(x => `
+    <label class="g-chk ${checks[x.id] ? 'done' : ''}">
+      <input type="checkbox" ${checks[x.id] ? 'checked' : ''} onchange="toggleGuideCheck('${x.id}')">
+      <span>${esc(x.text)}</span>
+    </label>
+  `).join('');
+}
+
+function renderGuide() {
+  $('guideTopicChips').innerHTML = GUIDE_TOPICS.map(([v, l]) =>
+    `<button class="chip ${guideTopic === v ? 'on' : ''}" data-v="${v}">${l}</button>`
+  ).join('');
+  $('guideTopicChips').querySelectorAll('button').forEach(b => b.onclick = () => {
+    guideTopic = b.dataset.v;
+    renderGuide();
+  });
+
+  const items = guideTopic === 'all' ? GUIDE_ARTICLES : GUIDE_ARTICLES.filter(a => a.topic === guideTopic);
+  $('guideList').innerHTML = items.map((a, idx) => `
+    <details class="guide-card" ${idx === 0 ? 'open' : ''}>
+      <summary>${a.title}</summary>
+      <div class="guide-body">${a.body}</div>
+    </details>
+  `).join('');
+
+  updateGuideCalcs();
+  renderGuideChecklist();
+}
+
+['g503020', 'gEfNeed', 'gR72'].forEach(id => $(id).addEventListener('input', updateGuideCalcs));
 
 applyRecurring();
 initGhUi();

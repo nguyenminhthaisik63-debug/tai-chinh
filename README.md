@@ -1,6 +1,9 @@
-# Quản lí tài chính (PWA Offline v7)
+# Quản lí tài chính (PWA Offline v8)
 
 Ứng dụng quản lý tài chính cá nhân song ngữ Việt–Nga, hỗ trợ song song RUB (₽) và VND (₫), chạy hoàn toàn offline và đồng bộ đa thiết bị qua GitHub Gist.
+
+## Cập nhật v8
+- **📚 Tab Kiến thức tài chính cơ bản:** Tích hợp công cụ tính chia ngân sách **50/30/20** (có nút lấy nhanh thu nhập tháng hiện tại), máy tính **Quỹ khẩn cấp (3–6 tháng)** & **Quy tắc 72 (lãi kép)**, kho 8 bài kiến thức nền tảng có lọc theo chủ đề và **Lộ trình 5 bước áp dụng ngay** (lưu tiến độ tự động).
 
 ## Cập nhật v7
 - **⚡ Mẫu nhập nhanh 1 chạm (Quick Templates):** Ghi các khoản chi lặp lại hằng ngày (Ăn trưa, Metro, Siêu thị...) chỉ với 1 chạm, kèm thông báo **Hoàn tác** 5 giây và chế độ thêm/sửa/xóa mẫu.
