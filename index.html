@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
@@ -179,11 +179,50 @@ details.gh-help li{margin-bottom:3px}
 .g-chk:last-child{border:0}
 .g-chk input{width:17px;height:17px;margin:1px 0 0;flex:none;accent-color:var(--in)}
 .g-chk.done span{text-decoration:line-through;color:var(--muted)}
+/* Flashcard & SRS (1-3-7-14-30-60-120 ngày) */
+.g-mode-bar{display:flex;gap:6px;margin-bottom:10px;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.g-mode-btn{flex:1;background:none;color:var(--muted);border:0;padding:8px 10px;border-radius:9px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.g-mode-btn.on{background:var(--pri);color:#fff}
+.fc-badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(245,158,11,.2);color:var(--warn)}
+.g-mode-btn.on .fc-badge{background:rgba(255,255,255,.22);color:#fff}
+.srs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.srs-box{display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--text);cursor:pointer;font:inherit;transition:border-color .15s,transform .1s}
+.srs-box:active{transform:scale(.97)}
+.srs-box.on{border-color:var(--pri);box-shadow:0 0 0 1.5px var(--pri)}
+.srs-box b{font-size:15px;line-height:1.15}
+.srs-box span{font-size:10px;color:var(--muted);white-space:nowrap}
+.cap-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--bd);background:var(--bg);color:var(--muted)}
+.cap-pill.c1{background:rgba(37,99,235,.12);border-color:rgba(37,99,235,.4);color:var(--pri)}
+.cap-pill.c2{background:rgba(14,165,233,.12);border-color:rgba(14,165,233,.4);color:#0284c7}
+.cap-pill.c3{background:rgba(6,182,212,.12);border-color:rgba(6,182,212,.4);color:#0891b2}
+.cap-pill.c4{background:rgba(20,184,166,.12);border-color:rgba(20,184,166,.4);color:#0d9488}
+.cap-pill.c5{background:rgba(22,163,74,.14);border-color:rgba(22,163,74,.45);color:var(--in)}
+.cap-pill.c6{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45);color:var(--warn)}
+.cap-pill.c7{background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(22,163,74,.2));border-color:rgba(245,158,11,.55);color:var(--in)}
+.fc-stage{perspective:1200px;margin-top:10px}
+.fc-card{position:relative;min-height:230px;transform-style:preserve-3d;transition:transform .42s;cursor:pointer;user-select:none}
+.fc-card.flipped{transform:rotateY(180deg)}
+.fc-face{position:relative;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--bg);border:1.5px solid var(--bd);border-radius:14px;padding:16px 14px;min-height:230px;display:flex;flex-direction:column;justify-content:space-between}
+.fc-face.back{position:absolute;inset:0;transform:rotateY(180deg);overflow-y:auto;border-color:var(--pri)}
+.fc-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.fc-q{font-size:16px;font-weight:700;line-height:1.45;text-align:center;margin:18px 0;color:var(--text)}
+.fc-a{font-size:13.5px;line-height:1.55;color:var(--text);margin:10px 0}
+.fc-a ul{margin:6px 0 0;padding-left:18px}
+.fc-a li{margin-bottom:3px}
+.fc-hint{text-align:center;font-size:11px;color:var(--muted)}
+.fc-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fc-acts button{padding:11px 10px;font-weight:600;font-size:13px;border-radius:11px}
+.fc-acts .btn-no{background:rgba(220,38,38,.12);color:var(--out);border:1px solid rgba(220,38,38,.35)}
+.fc-acts .btn-ok{background:var(--in);color:#fff}
+.fc-sub-acts{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.fc-sub-acts button{padding:6px 10px;font-size:12px}
+.fc-empty{text-align:center;padding:24px 12px;background:var(--bg);border:1px dashed var(--bd);border-radius:14px;margin-top:10px}
+.sheet textarea{width:100%;margin-top:4px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--text);min-height:84px;resize:vertical}
 </style>
 </head>
 <body>
 <header>
-  <b title="Phiên bản v8">💰 Tài chính / Финансы</b>
+  <b title="Phiên bản v9">💰 Tài chính / Финансы</b>
   <div class="hdr-right">
     <div class="mnav"><button class="sec" style="padding:6px 9px" id="prev">◀</button><span id="mLabel"></span><button class="sec" style="padding:6px 9px" id="next">▶</button></div>
     <button class="sync-btn" id="syncBtn" title="Đồng bộ GitHub / Синхронизация">☁️</button>
@@ -362,59 +401,108 @@ details.gh-help li{margin-bottom:3px}
 
   <!-- Kiến thức quản lý tài chính cơ bản -->
   <section class="tab" id="t-guide">
-    <!-- Công cụ chia ngân sách 50/30/20 -->
-    <div class="card">
-      <div class="head" style="flex-wrap:wrap">
-        <b>🧮 Chia ngân sách 50 / 30 / 20 (<span class="cs"></span>)</b>
-        <button class="sec" style="padding:5px 10px;font-size:12px" onclick="fillGuideIncome()">Lấy thu tháng này</button>
-      </div>
-      <small style="display:block;margin-top:4px">Nhập thu nhập 1 tháng để xem mức phân bổ chuẩn: 50% Thiết yếu · 30% Mong muốn · 20% Tiết kiệm &amp; Đầu tư.</small>
-      <div class="row">
-        <input id="g503020" type="number" min="0" step="any" inputmode="decimal" placeholder="Nhập thu nhập tháng...">
-      </div>
-      <div class="split-grid" id="g503020Res">
-        <div class="split-box"><small>50% Thiết yếu</small><b id="gNeed">0</b></div>
-        <div class="split-box"><small>30% Mong muốn</small><b class="warn" id="gWant">0</b></div>
-        <div class="split-box"><small>20% Tiết kiệm</small><b class="in" id="gSave">0</b></div>
-      </div>
+    <!-- Chuyển chế độ: Đọc & Công cụ vs Học Flashcard SRS -->
+    <div class="g-mode-bar">
+      <button type="button" class="g-mode-btn on" id="gModeRead" onclick="setGuideMode('read')">📖 Kiến thức &amp; Công cụ</button>
+      <button type="button" class="g-mode-btn" id="gModeFc" onclick="setGuideMode('fc')">🃏 Flashcard SRS <span class="fc-badge" id="fcDueBadge">0</span></button>
     </div>
 
-    <!-- Công cụ tính Quỹ khẩn cấp & Quy tắc 72 -->
-    <div class="card">
-      <b>🛡️ Tính Quỹ khẩn cấp &amp; Quy tắc 72</b>
-      <div class="row">
-        <div>
-          <small>Chi thiết yếu / tháng (<span class="cs"></span>)</small>
-          <input id="gEfNeed" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 10000" style="width:100%;margin-top:4px">
+    <!-- Chế độ 1: Đọc kiến thức & công cụ -->
+    <div id="guideReadPane">
+      <!-- Công cụ chia ngân sách 50/30/20 -->
+      <div class="card">
+        <div class="head" style="flex-wrap:wrap">
+          <b>🧮 Chia ngân sách 50 / 30 / 20 (<span class="cs"></span>)</b>
+          <button class="sec" style="padding:5px 10px;font-size:12px" onclick="fillGuideIncome()">Lấy thu tháng này</button>
         </div>
-        <div>
-          <small>Lãi suất đầu tư (%/năm)</small>
-          <input id="gR72" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 8" style="width:100%;margin-top:4px">
+        <small style="display:block;margin-top:4px">Nhập thu nhập 1 tháng để xem mức phân bổ chuẩn: 50% Thiết yếu · 30% Mong muốn · 20% Tiết kiệm &amp; Đầu tư.</small>
+        <div class="row">
+          <input id="g503020" type="number" min="0" step="any" inputmode="decimal" placeholder="Nhập thu nhập tháng...">
+        </div>
+        <div class="split-grid" id="g503020Res">
+          <div class="split-box"><small>50% Thiết yếu</small><b id="gNeed">0</b></div>
+          <div class="split-box"><small>30% Mong muốn</small><b class="warn" id="gWant">0</b></div>
+          <div class="split-box"><small>20% Tiết kiệm</small><b class="in" id="gSave">0</b></div>
         </div>
       </div>
-      <div class="wallets" style="margin-top:8px">
-        <div class="wbox"><small>Quỹ khẩn cấp (3–6 tháng)</small><b class="in" id="gEfRes">—</b></div>
-        <div class="wbox"><small>Số năm nhân đôi tiền (72/r)</small><b style="color:var(--pri)" id="gR72Res">—</b></div>
+
+      <!-- Công cụ tính Quỹ khẩn cấp & Quy tắc 72 -->
+      <div class="card">
+        <b>🛡️ Tính Quỹ khẩn cấp &amp; Quy tắc 72</b>
+        <div class="row">
+          <div>
+            <small>Chi thiết yếu / tháng (<span class="cs"></span>)</small>
+            <input id="gEfNeed" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 10000" style="width:100%;margin-top:4px">
+          </div>
+          <div>
+            <small>Lãi suất đầu tư (%/năm)</small>
+            <input id="gR72" type="number" min="0" step="any" inputmode="decimal" placeholder="Ví dụ: 8" style="width:100%;margin-top:4px">
+          </div>
+        </div>
+        <div class="wallets" style="margin-top:8px">
+          <div class="wbox"><small>Quỹ khẩn cấp (3–6 tháng)</small><b class="in" id="gEfRes">—</b></div>
+          <div class="wbox"><small>Số năm nhân đôi tiền (72/r)</small><b style="color:var(--pri)" id="gR72Res">—</b></div>
+        </div>
+      </div>
+
+      <!-- Kho kiến thức nền tảng -->
+      <div class="card">
+        <div class="head">
+          <b>📚 Kiến thức tài chính cơ bản / Основы финансов</b>
+        </div>
+        <div class="chips" id="guideTopicChips"></div>
+        <div id="guideList"></div>
+      </div>
+
+      <!-- Checklist thực hành 5 bước -->
+      <div class="card">
+        <div class="head">
+          <b>✅ Lộ trình 5 bước áp dụng ngay</b>
+          <small id="gChkMeta">0/5</small>
+        </div>
+        <div class="bar" style="margin-top:8px"><i id="gChkBar" style="width:0%;background:var(--in)"></i></div>
+        <div id="gChecklist"></div>
       </div>
     </div>
 
-    <!-- Kho kiến thức nền tảng -->
-    <div class="card">
-      <div class="head">
-        <b>📚 Kiến thức tài chính cơ bản / Основы финансов</b>
+    <!-- Chế độ 2: Học Flashcard & Lặp lại ngắt quãng (1 · 3 · 7 · 14 · 30 · 60 · 120 ngày) -->
+    <div id="guideFcPane" style="display:none">
+      <!-- Thống kê nhanh SRS -->
+      <div class="card sum">
+        <div><small>Cần ôn hôm nay</small><b class="warn" id="fcStatDue">0</b></div>
+        <div><small>Đang học (C1–4)</small><b style="color:var(--pri)" id="fcStatLearn">0</b></div>
+        <div><small>Nhớ vững (C5–7)</small><b class="in" id="fcStatMaster">0</b></div>
       </div>
-      <div class="chips" id="guideTopicChips"></div>
-      <div id="guideList"></div>
-    </div>
 
-    <!-- Checklist thực hành 5 bước -->
-    <div class="card">
-      <div class="head">
-        <b>✅ Lộ trình 5 bước áp dụng ngay</b>
-        <small id="gChkMeta">0/5</small>
+      <!-- Khu vực thẻ Flashcard -->
+      <div class="card">
+        <div class="head" style="flex-wrap:wrap">
+          <b>🃏 Học &amp; Ôn tập SRS</b>
+          <div style="display:flex;gap:5px">
+            <button class="sec" style="padding:5px 9px;font-size:12px" onclick="openFcModal()">+ Thêm thẻ</button>
+            <button class="sec" style="padding:5px 9px;font-size:12px" onclick="resetFcSrs()" title="Đặt lại tiến độ ôn">↺ Đặt lại</button>
+          </div>
+        </div>
+        <div class="chips" id="fcModeChips"></div>
+        <div class="chips" id="fcTopicChips"></div>
+        <div id="fcArea"></div>
       </div>
-      <div class="bar" style="margin-top:8px"><i id="gChkBar" style="width:0%;background:var(--in)"></i></div>
-      <div id="gChecklist"></div>
+
+      <!-- Phân bố theo 7 mốc lặp lại: 1 · 3 · 7 · 14 · 30 · 60 · 120 ngày -->
+      <div class="card">
+        <div class="head">
+          <b>📅 Lịch lặp lại (1 · 3 · 7 · 14 · 30 · 60 · 120 ngày)</b>
+          <small id="fcTotalLabel">0 thẻ</small>
+        </div>
+        <small style="display:block;margin-top:4px">Chạm vào một cấp bậc để lọc &amp; ôn riêng các thẻ ở cấp đó. Nhớ: tăng 1 cấp; Quên: lùi 2 cấp và ôn lại ngay.</small>
+        <div class="srs-grid" id="fcLevelGrid"></div>
+      </div>
+
+      <!-- Danh sách thẻ cá nhân đã thêm -->
+      <div class="card" id="fcCustomCard" style="display:none">
+        <b>📝 Thẻ kiến thức bạn tự thêm</b>
+        <div id="fcCustomList" style="margin-top:6px"></div>
+      </div>
     </div>
   </section>
 
@@ -506,7 +594,7 @@ details.gh-help li{margin-bottom:3px}
       <small id="bakInfo" style="display:block;margin-top:6px"></small>
     </div>
     <div class="card">
-      <b>🔄 Cập nhật ứng dụng / Обновление (v8)</b>
+      <b>🔄 Cập nhật ứng dụng / Обновление (v9)</b>
       <div class="row">
         <button class="sec" onclick="forceRefreshApp()">Tải lại bản mới nhất / Обновить кэш</button>
       </div>
@@ -636,6 +724,23 @@ details.gh-help li{margin-bottom:3px}
   </div>
 </div></div>
 
+<!-- Modal: thêm thẻ Flashcard kiến thức -->
+<div class="modal" id="mFc"><div class="sheet">
+  <h3>Thêm thẻ Flashcard mới</h3>
+  <label>Chủ đề</label>
+  <select id="fcNewTopic" style="width:100%;margin-top:4px">
+    <option value="budget">💰 Ngân sách</option>
+    <option value="safety">🛡️ Phòng vệ</option>
+    <option value="debt">🤝 Nợ</option>
+    <option value="invest">📈 Đầu tư</option>
+  </select>
+  <label>Mặt trước (Câu hỏi / Khái niệm)</label>
+  <input id="fcNewFront" placeholder="Ví dụ: Quy tắc 48 giờ là gì?">
+  <label>Mặt sau (Đáp án / Kiến thức cần nhớ)</label>
+  <textarea id="fcNewBack" placeholder="Nhập nội dung trả lời ngắn gọn, dễ nhớ..."></textarea>
+  <div class="row"><button class="sec" onclick="closeM()">Hủy</button><button id="fcSaveBtn">Lưu thẻ</button></div>
+</div></div>
+
 <!-- Toast thông báo nhanh -->
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastAct" style="display:none"></button></div>
 
@@ -698,6 +803,8 @@ function normalize() {
   if (!Array.isArray(settings.catsOut) || !settings.catsOut.length) settings.catsOut = [...DEF_CATS_OUT];
   if (!Array.isArray(settings.catsIn) || !settings.catsIn.length) settings.catsIn = [...DEF_CATS_IN];
   if (!settings.guideChecks || typeof settings.guideChecks !== 'object') settings.guideChecks = {};
+  if (!settings.fcSrs || typeof settings.fcSrs !== 'object') settings.fcSrs = {};
+  if (!Array.isArray(settings.fcCustom)) settings.fcCustom = [];
   if (!Array.isArray(debts)) debts = [];
   if (!Array.isArray(templates)) templates = [];
   templates.forEach(t => {
@@ -1090,7 +1197,7 @@ function buildSyncPayload() {
   delete cleanSettings.token;
   delete cleanSettings.ghToken;
   return {
-    version: 8,
+    version: 9,
     updatedAt: settings.updatedAt || new Date().toISOString(),
     tx, budget, goals, recs, debts, templates, settings: cleanSettings
   };
@@ -1887,202 +1994,7 @@ $('rAdd').onclick = () => {
   if (!amount || amount <= 0 || !day || day < 1 || day > 28) return;
   recs.push({ id: Date.now(), type: S.rType, amount, cur: S.rCur, cat: S.rCat, day, note: $('rNote').value.trim(), start: curMonth });
   $('rAmount').value = ''; $('rDay').value = ''; $('rNote').value = '';
-  // ---- Tab Kiến thức quản lý tài chính cơ bản ----
-let guideTopic = 'all';
-const GUIDE_TOPICS = [
-  ['all', 'Tất cả'],
-  ['budget', '💰 Ngân sách'],
-  ['safety', '🛡️ Phòng vệ'],
-  ['debt', '🤝 Nợ'],
-  ['invest', '📈 Đầu tư']
-];
-
-const GUIDE_ARTICLES = [
-  {
-    topic: 'budget',
-    title: '1. Quy tắc 50 / 30 / 20 & Nguyên tắc "Trả cho bản thân trước"',
-    body: `
-      <p><b>Quy tắc 50/30/20</b> là khung phân bổ thu nhập sau thuế dễ áp dụng nhất cho người mới:</p>
-      <ul>
-        <li><b>50% Nhu cầu thiết yếu (Needs):</b> Tiền nhà, điện nước, ăn uống cơ bản, đi lại, học tập, bảo hiểm bắt buộc.</li>
-        <li><b>30% Mong muốn (Wants):</b> Ăn ngoài, cà phê, giải trí, mua sắm nâng cấp, du lịch.</li>
-        <li><b>20% Tiết kiệm &amp; Đầu tư (Savings):</b> Quỹ khẩn cấp, trả nợ sớm, đầu tư sinh lời dài hạn.</li>
-      </ul>
-      <div class="guide-tip"><b>💡 Mẹo vàng — Trả cho bản thân trước:</b> Ngay khi nhận lương/học bổng, hãy chuyển ngay 10–20% sang khoản tiết kiệm hoặc mục tiêu trước khi chi tiêu phần còn lại. Đừng đợi cuối tháng "còn dư mới để dành".</div>
-    `
-  },
-  {
-    topic: 'budget',
-    title: '2. Kiểm soát dòng tiền & Quy tắc 48 giờ chống mua bốc đồng',
-    body: `
-      <p>Nhiều người kiếm khá nhưng vẫn rỗng túi do <b>"hiệu ứng Latte"</b> — những khoản chi nhỏ lẻ hằng ngày cộng dồn lại thành số tiền lớn.</p>
-      <ul>
-        <li><b>Ghi chép đều đặn:</b> Dùng nút <b>Nhập nhanh 1 chạm</b> ở tab Tổng quan để ghi ngay khi vừa tiêu tiền.</li>
-        <li><b>Phân biệt Cần vs Muốn:</b> Trước khi mua, tự hỏi "Không có món này tuần tới mình có sống ổn không?"</li>
-        <li><b>Quy tắc 48 giờ:</b> Với món đồ không thiết yếu có giá trị tương đối lớn, hãy để vào giỏ hàng và đợi 48 giờ. Hơn 70% trường hợp bạn sẽ thấy không cần mua nữa.</li>
-        <li><b>Tránh lạm phát lối sống:</b> Khi thu nhập tăng, chỉ nâng mức sống tối đa 30–40% phần tăng thêm; phần còn lại dồn vào tiết kiệm/đầu tư.</li>
-      </ul>
-    `
-  },
-  {
-    topic: 'budget',
-    title: '3. Phương pháp 6 chiếc lọ (JARS) khi muốn chia chi tiết hơn',
-    body: `
-      <p>Nếu 50/30/20 còn quá rộng, bạn có thể tham khảo mô hình 6 quỹ của T. Harv Eker:</p>
-      <ul>
-        <li><b>55% Thiết yếu (NEC):</b> Sinh hoạt phí hằng ngày.</li>
-        <li><b>10% Tự do tài chính (FFA):</b> Chỉ dùng để đầu tư tạo thu nhập thụ động, không tiêu vào gốc.</li>
-        <li><b>10% Tiết kiệm dài hạn (LTSS):</b> Mua laptop, xe, dự phòng lớn.</li>
-        <li><b>10% Giáo dục (EDU):</b> Sách, khóa học, kỹ năng tăng thu nhập.</li>
-        <li><b>10% Hưởng thụ (PLAY):</b> Tự thưởng để duy trì động lực.</li>
-        <li><b>5% Cho đi (GIVE):</b> Quà tặng gia đình, thiện nguyện.</li>
-      </ul>
-      <div class="guide-tip"><b>💡 Linh hoạt:</b> Không cần cứng nhắc đúng từng % — sinh viên hoặc người thu nhập mới khởi đầu có thể điều chỉnh Thiết yếu lên 60–70% nhưng luôn giữ thói quen trích tối thiểu 10% tiết kiệm.</div>
-    `
-  },
-  {
-    topic: 'safety',
-    title: '4. Quỹ khẩn cấp (Emergency Fund) — Tấm khiên bắt buộc',
-    body: `
-      <p><b>Quỹ khẩn cấp</b> là số tiền tương đương <b>3 đến 6 tháng chi phí sinh hoạt thiết yếu</b>, luôn sẵn sàng khi có biến cố (mất việc, ốm đau, hỏng thiết bị làm việc, biến động tỷ giá).</p>
-      <ul>
-        <li><b>Để ở đâu?</b> Nơi an toàn, rút được ngay trong 24 giờ (tiền gửi tiết kiệm linh hoạt, tài khoản ngân hàng riêng biệt).</li>
-        <li><b>Quy tắc dùng:</b> Chỉ rút khi thực sự khẩn cấp — KHÔNG dùng để săn sale, đi chơi hay đầu tư mạo hiểm.</li>
-        <li><b>Thứ tự ưu tiên:</b> Luôn xây xong ít nhất 3 tháng Quỹ khẩn cấp rồi mới bắt đầu đầu tư rủi ro.</li>
-      </ul>
-    `
-  },
-  {
-    topic: 'safety',
-    title: '5. Quản trị rủi ro & Đa dạng hóa (đặc biệt khi dùng 2 tiền tệ)',
-    body: `
-      <ul>
-        <li><b>Bảo hiểm y tế / sức khỏe:</b> Một lần nằm viện bất ngờ có thể xóa sạch nhiều năm tiết kiệm. Luôn đảm bảo có bảo hiểm y tế cơ bản.</li>
-        <li><b>Không bỏ hết trứng vào một giỏ:</b> Nếu bạn sống/làm việc giữa 2 đồng tiền (như RUB &amp; VND), nên chia dự trữ hợp lý theo nơi bạn chi tiêu chính để giảm rủi ro tỷ giá.</li>
-        <li><b>Chống lừa đảo tài chính:</b> Mọi lời mời "lãi cam kết 20–50%/tháng", "nạp tiền làm nhiệm vụ hoàn hoa hồng", "đầu tư chắc thắng 100%" đều có dấu hiệu lừa đảo.</li>
-      </ul>
-      <div class="guide-warn"><b>⚠️ Cảnh giác:</b> Không bao giờ vay tiền để đầu tư vào thứ bạn chưa hiểu rõ cơ chế sinh lời.</div>
-    `
-  },
-  {
-    topic: 'debt',
-    title: '6. Phân biệt Nợ tốt – Nợ xấu & 2 cách thoát nợ hiệu quả',
-    body: `
-      <ul>
-        <li><b>Nợ tốt:</b> Vay với lãi suất hợp lý để tạo ra tài sản hoặc tăng thu nhập (học kỹ năng, công cụ làm việc có kế hoạch hoàn vốn rõ ràng).</li>
-        <li><b>Nợ xấu:</b> Vay mua tiêu sản mất giá nhanh (điện thoại đời mới, du lịch trả góp lãi cao, nợ thẻ tín dụng quá hạn).</li>
-      </ul>
-      <p><b>Hai chiến lược trả nợ kinh điển:</b></p>
-      <ol>
-        <li><b>Quả cầu tuyết (Snowball):</b> Trả tối thiểu các khoản khác, dồn toàn lực xóa dứt khoản nợ <b>nhỏ nhất</b> trước → tạo cảm giác chiến thắng, dễ duy trì.</li>
-        <li><b>Tuyết lở (Avalanche):</b> Dồn toàn lực trả khoản nợ có <b>lãi suất cao nhất</b> trước → tiết kiệm tối đa tiền lãi về mặt toán học.</li>
-      </ol>
-      <div class="guide-tip"><b>💡 Giới hạn an toàn:</b> Tổng tiền trả nợ hằng tháng không nên vượt quá <b>30–35%</b> thu nhập ròng.</div>
-    `
-  },
-  {
-    topic: 'invest',
-    title: '7. Lạm phát, Lãi kép & Quy tắc 72',
-    body: `
-      <ul>
-        <li><b>Lạm phát:</b> Nếu lạm phát 4%/năm, 100 triệu để yên trong tủ sau 10 năm chỉ còn sức mua tương đương ~67 triệu. Vì vậy tiền nhàn rỗi dài hạn cần được đầu tư sinh lời.</li>
-        <li><b>Lãi kép (Compound Interest):</b> Lãi sinh ra tiếp tục được cộng vào gốc để đẻ thêm lãi. Thời gian càng dài, đường cong tăng trưởng càng dốc.</li>
-        <li><b>Quy tắc 72:</b> Lấy <b>72 chia cho lãi suất (%/năm)</b> ra số năm để tiền của bạn nhân đôi. Ví dụ: lãi 9%/năm → khoảng 8 năm sẽ gấp đôi tài sản.</li>
-      </ul>
-    `
-  },
-  {
-    topic: 'invest',
-    title: '8. Tháp tài sản & Nguyên tắc đầu tư cho người mới',
-    body: `
-      <p>Xây tài sản giống như xây nhà — phải chắc phần móng trước khi xây tầng cao:</p>
-      <ol>
-        <li><b>Tầng móng (An toàn):</b> Quỹ khẩn cấp 3–6 tháng + Bảo hiểm y tế + Không nợ xấu lãi cao.</li>
-        <li><b>Tầng giữa (Tăng trưởng ổn định):</b> Tiết kiệm kỳ hạn, trái phiếu uy tín, chứng chỉ quỹ mở / ETF chỉ số theo chiến lược <b>DCA</b> (mua đều đặn một số tiền cố định mỗi tháng để trung bình giá).</li>
-        <li><b>Tầng đỉnh (Rủi ro cao):</b> Cổ phiếu đơn lẻ, crypto, kinh doanh mạo hiểm — chỉ nên chiếm phần nhỏ (thường &lt;10–20% danh mục) bằng số tiền bạn sẵn sàng chấp nhận biến động mạnh.</li>
-      </ol>
-      <div class="guide-tip"><b>💡 Khoản đầu tư sinh lời cao nhất khi vốn còn nhỏ:</b> Chính là đầu tư vào <b>kỹ năng tạo thu nhập</b> (ngoại ngữ, chuyên môn, bán hàng, công cụ số/AI) — vì tăng thu nhập giúp bạn có dòng tiền dư nhanh hơn nhiều so với chỉ cắt giảm chi tiêu.</div>
-    `
-  }
-];
-
-const GUIDE_CHECKLIST = [
-  { id: 'c1', text: 'Ghi chép đủ mọi khoản thu & chi liên tục trong 30 ngày đầu để biết tiền đi đâu.' },
-  { id: 'c2', text: 'Thiết lập hạn mức chi tuần & hạn mức danh mục trong tab ⚙️ Cài đặt.' },
-  { id: 'c3', text: 'Tạo mục tiêu "Quỹ khẩn cấp (3–6 tháng chi phí)" trong tab 🎯 Mục tiêu.' },
-  { id: 'c4', text: 'Ghi rõ mọi khoản vay / cho vay vào tab 🤝 Sổ nợ để không bỏ sót hạn trả.' },
-  { id: 'c5', text: 'Dành 5 phút cuối mỗi tuần xem lại Tổng kết tuần và điều chỉnh thói quen chi.' }
-];
-
-function updateGuideCalcs() {
-  const s = sy(settings.base);
-  const inc = parseFloat($('g503020').value) || 0;
-  $('gNeed').textContent = inc > 0 ? `${fmt(inc * 0.5)} ${s}` : `0 ${s}`;
-  $('gWant').textContent = inc > 0 ? `${fmt(inc * 0.3)} ${s}` : `0 ${s}`;
-  $('gSave').textContent = inc > 0 ? `${fmt(inc * 0.2)} ${s}` : `0 ${s}`;
-
-  const ef = parseFloat($('gEfNeed').value) || 0;
-  $('gEfRes').textContent = ef > 0 ? `${fmt(ef * 3)} – ${fmt(ef * 6)} ${s}` : '—';
-
-  const r = parseFloat($('gR72').value) || 0;
-  $('gR72Res').textContent = r > 0 ? `~${r2(72 / r)} năm` : '—';
-}
-
-function fillGuideIncome() {
-  const curIn = tx.filter(t => t.type === 'in' && t.date.startsWith(sel)).reduce((acc, t) => acc + val(t), 0);
-  if (curIn <= 0) {
-    showToast('Tháng đang chọn chưa có khoản thu nào. Hãy nhập tay thu nhập của bạn!');
-    return;
-  }
-  $('g503020').value = settings.base === 'VND' ? Math.round(curIn) : r2(curIn);
-  updateGuideCalcs();
-}
-
-function toggleGuideCheck(id) {
-  if (!settings.guideChecks) settings.guideChecks = {};
-  settings.guideChecks[id] = !settings.guideChecks[id];
-  save();
-  renderGuideChecklist();
-}
-
-function renderGuideChecklist() {
-  const checks = settings.guideChecks || {};
-  const doneCnt = GUIDE_CHECKLIST.filter(x => checks[x.id]).length;
-  const pct = Math.round((doneCnt / GUIDE_CHECKLIST.length) * 100);
-  $('gChkMeta').textContent = `${doneCnt}/${GUIDE_CHECKLIST.length} (${pct}%)`;
-  $('gChkBar').style.width = `${pct}%`;
-  $('gChecklist').innerHTML = GUIDE_CHECKLIST.map(x => `
-    <label class="g-chk ${checks[x.id] ? 'done' : ''}">
-      <input type="checkbox" ${checks[x.id] ? 'checked' : ''} onchange="toggleGuideCheck('${x.id}')">
-      <span>${esc(x.text)}</span>
-    </label>
-  `).join('');
-}
-
-function renderGuide() {
-  $('guideTopicChips').innerHTML = GUIDE_TOPICS.map(([v, l]) =>
-    `<button class="chip ${guideTopic === v ? 'on' : ''}" data-v="${v}">${l}</button>`
-  ).join('');
-  $('guideTopicChips').querySelectorAll('button').forEach(b => b.onclick = () => {
-    guideTopic = b.dataset.v;
-    renderGuide();
-  });
-
-  const items = guideTopic === 'all' ? GUIDE_ARTICLES : GUIDE_ARTICLES.filter(a => a.topic === guideTopic);
-  $('guideList').innerHTML = items.map((a, idx) => `
-    <details class="guide-card" ${idx === 0 ? 'open' : ''}>
-      <summary>${a.title}</summary>
-      <div class="guide-body">${a.body}</div>
-    </details>
-  `).join('');
-
-  updateGuideCalcs();
-  renderGuideChecklist();
-}
-
-['g503020', 'gEfNeed', 'gR72'].forEach(id => $(id).addEventListener('input', updateGuideCalcs));
-
-applyRecurring(); save(); closeM(); render();
+  applyRecurring(); save(); closeM(); render();
 };
 function delRec(id) { recs = recs.filter(r => r.id !== id); save(); render(); }
 function renderRecs() {
@@ -2578,7 +2490,7 @@ async function exportJson() {
   settings.lastBackup = today;
   save();
   renderBackupStatus();
-  const json = JSON.stringify({ version: 8, updatedAt: settings.updatedAt || new Date().toISOString(), tx, budget, goals, recs, debts, templates, settings }, null, 2);
+  const json = JSON.stringify({ version: 9, updatedAt: settings.updatedAt || new Date().toISOString(), tx, budget, goals, recs, debts, templates, settings }, null, 2);
   try {
     if (window.claude && window.claude.use) {
       const dl = await window.claude.use('downloads');
@@ -2804,9 +2716,392 @@ function renderGuide() {
 
   updateGuideCalcs();
   renderGuideChecklist();
+  renderFlashcards();
 }
 
 ['g503020', 'gEfNeed', 'gR72'].forEach(id => $(id).addEventListener('input', updateGuideCalcs));
+
+// ---- Flashcard & Lặp lại ngắt quãng SRS (1 · 3 · 7 · 14 · 30 · 60 · 120 ngày) ----
+const SRS_KHOANG = [0, 1, 3, 7, 14, 30, 60, 120];
+const TOPIC_NAMES = { budget: '💰 Ngân sách', safety: '🛡️ Phòng vệ', debt: '🤝 Nợ', invest: '📈 Đầu tư' };
+
+const DEF_FLASHCARDS = [
+  { id: 'f1', topic: 'budget', front: 'Quy tắc 50 / 30 / 20 phân bổ thu nhập như thế nào?', back: '50% Nhu cầu thiết yếu (nhà ở, ăn uống cơ bản, đi lại, học tập) · 30% Mong muốn (giải trí, ăn ngoài, mua sắm) · 20% Tiết kiệm, trả nợ & đầu tư.' },
+  { id: 'f2', topic: 'budget', front: 'Nguyên tắc "Trả cho bản thân trước" (Pay Yourself First) nghĩa là gì?', back: 'Ngay khi nhận thu nhập, trích lập tức 10–20% sang quỹ tiết kiệm/đầu tư trước khi chi tiêu phần còn lại — không đợi cuối tháng còn dư mới tiết kiệm.' },
+  { id: 'f3', topic: 'budget', front: '"Hiệu ứng Latte" trong tài chính cá nhân là gì?', back: 'Những khoản chi nhỏ lẻ lặp lại hằng ngày (cà phê, trà sữa, phí vặt) tưởng chừng không đáng kể nhưng cộng dồn theo tháng/năm thành số tiền rất lớn.' },
+  { id: 'f4', topic: 'budget', front: 'Quy tắc 48 giờ giúp gì cho việc chi tiêu?', back: 'Trước khi mua món đồ không thiết yếu có giá trị tương đối lớn, hãy để vào giỏ và đợi 48 giờ. Phần lớn cơn hứng mua bốc đồng sẽ biến mất.' },
+  { id: 'f5', topic: 'budget', front: 'Lạm phát lối sống (Lifestyle Inflation) là gì và cách tránh?', back: 'Là việc thu nhập tăng bao nhiêu thì chi tiêu tăng theo bấy nhiêu khiến vẫn không có dư. Cách tránh: chỉ tăng mức sống tối đa 30–40% phần thu nhập tăng thêm.' },
+  { id: 'f6', topic: 'budget', front: 'Mô hình 6 chiếc lọ (JARS) chia thu nhập thành những quỹ nào?', back: '55% Thiết yếu (NEC) · 10% Tự do tài chính (FFA) · 10% Tiết kiệm dài hạn (LTSS) · 10% Giáo dục (EDU) · 10% Hưởng thụ (PLAY) · 5% Cho đi (GIVE).' },
+  { id: 'f7', topic: 'budget', front: 'Cách phân biệt nhanh giữa "Cần" (Needs) và "Muốn" (Wants)?', back: 'Tự hỏi: "Nếu không có món này trong 1–2 tuần tới, cuộc sống/công việc/học tập của mình có bị ảnh hưởng nghiêm trọng không?" Nếu không → đó là Muốn.' },
+  { id: 'f8', topic: 'safety', front: 'Quỹ khẩn cấp (Emergency Fund) nên lớn bao nhiêu?', back: 'Tương đương 3 đến 6 tháng chi phí sinh hoạt thiết yếu (tối thiểu 3 tháng nếu thu nhập ổn định, 6 tháng nếu thu nhập tự do/biến động).' },
+  { id: 'f9', topic: 'safety', front: 'Quỹ khẩn cấp nên để ở đâu và tuyệt đối không dùng vào việc gì?', back: 'Để ở nơi an toàn, thanh khoản cao (rút được trong 24h như tiết kiệm linh hoạt). Tuyệt đối không dùng để săn sale, du lịch hay đầu tư rủi ro.' },
+  { id: 'f10', topic: 'safety', front: 'Thứ tự ưu tiên giữa Quỹ khẩn cấp và Đầu tư rủi ro?', back: 'Luôn xây xong ít nhất 3 tháng Quỹ khẩn cấp + bảo hiểm y tế cơ bản trước, sau đó mới đưa tiền nhàn rỗi vào các kênh đầu tư có biến động.' },
+  { id: 'f11', topic: 'safety', front: 'Khi sống/chi tiêu với 2 đồng tiền (RUB & VND), nên quản trị rủi ro tỷ giá thế nào?', back: 'Không dồn toàn bộ dự trữ vào 1 đồng tiền; chia quỹ dự phòng phù hợp với nơi chi tiêu chính và theo dõi tỷ giá trung bình khi đổi tiền.' },
+  { id: 'f12', topic: 'safety', front: '3 dấu hiệu nhận biết lừa đảo tài chính phổ biến nhất?', back: '1) Cam kết lãi suất cao bất thường (20–50%/tháng) "chắc thắng 100%" · 2) Yêu cầu nạp tiền cọc / làm nhiệm vụ hoàn tiền · 3) Thúc ép chuyển tiền gấp, giữ bí mật.' },
+  { id: 'f13', topic: 'debt', front: 'Sự khác biệt cốt lõi giữa Nợ tốt và Nợ xấu?', back: 'Nợ tốt có lãi suất hợp lý giúp tăng thu nhập hoặc tạo tài sản dài hạn. Nợ xấu là vay mua tiêu sản mất giá nhanh hoặc nợ thẻ tín dụng/vay tiêu dùng lãi cao.' },
+  { id: 'f14', topic: 'debt', front: 'Phương pháp trả nợ "Quả cầu tuyết" (Debt Snowball) hoạt động thế nào?', back: 'Trả mức tối thiểu cho tất cả các khoản nợ, dồn toàn bộ tiền dư xóa dứt khoản nợ NHỎ NHẤT trước để tạo động lực tâm lý.' },
+  { id: 'f15', topic: 'debt', front: 'Phương pháp trả nợ "Tuyết lở" (Debt Avalanche) hoạt động thế nào?', back: 'Trả mức tối thiểu cho các khoản khác, dồn toàn bộ tiền dư trả khoản nợ có LÃI SUẤT CAO NHẤT trước để tiết kiệm tối đa tiền lãi.' },
+  { id: 'f16', topic: 'debt', front: 'Tỷ lệ trả nợ hằng tháng ở mức nào được coi là giới hạn an toàn?', back: 'Tổng số tiền trả nợ hằng tháng không nên vượt quá 30–35% thu nhập ròng để không bóp nghẹt dòng tiền sinh hoạt.' },
+  { id: 'f17', topic: 'invest', front: 'Lạm phát ảnh hưởng thế nào đến tiền mặt để yên?', back: 'Lạm phát làm giảm sức mua theo thời gian (ví dụ 4%/năm thì sau 10 năm 100 triệu chỉ còn sức mua ~67 triệu). Tiền nhàn rỗi dài hạn cần sinh lời vượt lạm phát.' },
+  { id: 'f18', topic: 'invest', front: 'Quy tắc 72 là gì? Cho ví dụ tính nhanh.', back: 'Lấy 72 chia cho lãi suất (%/năm) ra số năm để tài sản nhân đôi nhờ lãi kép. Ví dụ: lãi suất 8%/năm → 72 / 8 = 9 năm nhân đôi.' },
+  { id: 'f19', topic: 'invest', front: 'Chiến lược đầu tư DCA (Trung bình giá) là gì?', back: 'Đầu tư đều đặn một số tiền cố định theo chu kỳ (hàng tháng) vào tài sản tốt (như ETF/chứng chỉ quỹ) bất kể thị trường lên xuống, giúp giảm rủi ro chọn sai thời điểm.' },
+  { id: 'f20', topic: 'invest', front: 'Khi vốn còn nhỏ, khoản đầu tư nào thường mang lại tỷ suất sinh lời cao nhất?', back: 'Đầu tư vào kỹ năng tạo thu nhập (chuyên môn, ngoại ngữ, công cụ số/AI, bán hàng) — vì tăng thu nhập giúp mở rộng dòng tiền dư nhanh nhất.' }
+];
+
+let guideMode = 'read';   // 'read' | 'fc'
+let fcScope = 'due';      // 'due' | 'all' | 'lvl'
+let fcTopic = 'all';
+let fcLevelFilter = null; // 0..7 khi fcScope === 'lvl'
+let fcQueue = [];
+let fcCurrentId = null;
+let fcFlipped = false;
+let fcUndoStack = [];
+
+function srsDayTs(days) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  return d.getTime();
+}
+
+function getAllFlashcards() {
+  return [...DEF_FLASHCARDS, ...(settings.fcCustom || [])];
+}
+
+function getFcState(id) {
+  return (settings.fcSrs && settings.fcSrs[id]) || {};
+}
+
+function getFcLevel(id) {
+  const st = getFcState(id);
+  if (!st.han) return 0;
+  return Math.min(Math.max(st.ob || 0, 0), SRS_KHOANG.length - 1);
+}
+
+function isFcDue(id) {
+  const st = getFcState(id);
+  return !st.han || st.han <= Date.now();
+}
+
+function fmtFcDue(id) {
+  const st = getFcState(id);
+  if (!st.han) return 'Thẻ mới · Chưa học';
+  const now0 = srsDayTs(0);
+  const diffDays = Math.round((st.han - now0) / 86400000);
+  if (diffDays <= 0) return '🔥 Cần ôn hôm nay';
+  if (diffDays === 1) return 'Ôn vào ngày mai';
+  return `Ôn sau ${diffDays} ngày`;
+}
+
+function setGuideMode(mode) {
+  guideMode = mode;
+  $('gModeRead').classList.toggle('on', mode === 'read');
+  $('gModeFc').classList.toggle('on', mode === 'fc');
+  $('guideReadPane').style.display = mode === 'read' ? 'block' : 'none';
+  $('guideFcPane').style.display = mode === 'fc' ? 'block' : 'none';
+  if (mode === 'fc') {
+    rebuildFcQueue(false);
+    renderFlashcards();
+  }
+}
+
+function setFcScope(sc, lvl = null) {
+  fcScope = sc;
+  fcLevelFilter = sc === 'lvl' ? lvl : null;
+  fcFlipped = false;
+  rebuildFcQueue(true);
+  renderFlashcards();
+}
+
+function setFcTopic(tp) {
+  fcTopic = tp;
+  fcFlipped = false;
+  rebuildFcQueue(true);
+  renderFlashcards();
+}
+
+function rebuildFcQueue(forceReset = false) {
+  const cards = getAllFlashcards().filter(c => fcTopic === 'all' || c.topic === fcTopic);
+  let list = [];
+  if (fcScope === 'due') {
+    list = cards.filter(c => isFcDue(c.id));
+    // Ưu tiên thẻ đã đến hạn ôn lại trước, sau đó đến thẻ mới
+    list.sort((a, b) => {
+      const sa = getFcState(a.id), sb = getFcState(b.id);
+      const aHas = !!sa.han, bHas = !!sb.han;
+      if (aHas !== bHas) return aHas ? -1 : 1;
+      return (sa.han || 0) - (sb.han || 0);
+    });
+  } else if (fcScope === 'lvl' && fcLevelFilter !== null) {
+    list = cards.filter(c => getFcLevel(c.id) === fcLevelFilter);
+  } else {
+    list = [...cards];
+  }
+  const ids = list.map(c => c.id);
+  if (forceReset || !fcQueue.length || !ids.includes(fcCurrentId)) {
+    fcQueue = ids;
+    fcCurrentId = fcQueue[0] || null;
+    fcFlipped = false;
+  } else {
+    fcQueue = fcQueue.filter(id => ids.includes(id));
+    ids.forEach(id => { if (!fcQueue.includes(id)) fcQueue.push(id); });
+    if (!fcQueue.includes(fcCurrentId)) fcCurrentId = fcQueue[0] || null;
+  }
+}
+
+function flipFc() {
+  if (!fcCurrentId) return;
+  fcFlipped = !fcFlipped;
+  const el = $('fcCardEl');
+  if (el) el.classList.toggle('flipped', fcFlipped);
+}
+
+function rateFc(nho) {
+  if (!fcCurrentId) return;
+  const id = fcCurrentId;
+  if (!settings.fcSrs) settings.fcSrs = {};
+  const prev = settings.fcSrs[id] ? { ...settings.fcSrs[id] } : null;
+  fcUndoStack.push({ id, prev, queue: [...fcQueue] });
+  if (fcUndoStack.length > 20) fcUndoStack.shift();
+
+  const st = prev ? { ...prev } : {};
+  const now = Date.now();
+  const moi = !st.han;
+  let toastTxt = '';
+
+  if (nho) {
+    if (!moi && st.han > now) {
+      toastTxt = '✓ Đã ôn thêm (chưa đến hạn nên giữ nguyên lịch).';
+    } else {
+      st.ob = moi ? 1 : Math.min((st.ob || 0) + 1, SRS_KHOANG.length - 1);
+      const days = SRS_KHOANG[st.ob];
+      st.han = srsDayTs(days);
+      toastTxt = `✓ Lên Cấp ${st.ob} · Hẹn ôn sau ${days} ngày!`;
+    }
+  } else {
+    st.ob = Math.max(0, (st.ob || 0) - 2);
+    st.han = srsDayTs(0);
+    toastTxt = `↺ Lùi về Cấp ${st.ob} · Sẽ ôn lại trong phiên này.`;
+  }
+  st.oc = now;
+  if (!st.dau) st.dau = now;
+  settings.fcSrs[id] = st;
+  save();
+
+  // Cập nhật hàng đợi phiên hiện tại
+  fcQueue = fcQueue.filter(x => x !== id);
+  if (!nho) {
+    // Quên: chèn lại sau 2 thẻ (hoặc cuối danh sách) để ôn lại ngay trong phiên
+    const insertAt = Math.min(2, fcQueue.length);
+    fcQueue.splice(insertAt, 0, id);
+  }
+  fcCurrentId = fcQueue[0] || null;
+  fcFlipped = false;
+  showToast(toastTxt, '', null, 2000);
+  renderFlashcards();
+}
+
+function undoFc() {
+  if (!fcUndoStack.length) return;
+  const last = fcUndoStack.pop();
+  if (!settings.fcSrs) settings.fcSrs = {};
+  if (last.prev) settings.fcSrs[last.id] = last.prev;
+  else delete settings.fcSrs[last.id];
+  fcQueue = last.queue;
+  fcCurrentId = last.id;
+  fcFlipped = false;
+  save();
+  showToast('↺ Đã hoàn tác lượt ôn vừa rồi.', '', null, 1800);
+  renderFlashcards();
+}
+
+function shuffleFcQueue() {
+  if (fcQueue.length < 2) return;
+  for (let i = fcQueue.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [fcQueue[i], fcQueue[j]] = [fcQueue[j], fcQueue[i]];
+  }
+  fcCurrentId = fcQueue[0];
+  fcFlipped = false;
+  renderFlashcards();
+  showToast('🔀 Đã xáo trộn thứ tự thẻ!', '', null, 1600);
+}
+
+function openFcModal() {
+  $('fcNewTopic').value = fcTopic === 'all' ? 'budget' : fcTopic;
+  $('fcNewFront').value = '';
+  $('fcNewBack').value = '';
+  openM('mFc');
+}
+
+$('fcSaveBtn').onclick = () => {
+  const front = $('fcNewFront').value.trim();
+  const back = $('fcNewBack').value.trim();
+  if (!front || !back) {
+    alert('Vui lòng nhập đủ Mặt trước và Mặt sau của thẻ!');
+    return;
+  }
+  if (!Array.isArray(settings.fcCustom)) settings.fcCustom = [];
+  settings.fcCustom.push({
+    id: 'u' + Date.now(),
+    topic: $('fcNewTopic').value,
+    front,
+    back
+  });
+  save();
+  closeM();
+  rebuildFcQueue(true);
+  renderFlashcards();
+  showToast('✓ Đã thêm thẻ Flashcard mới!');
+};
+
+function delCustomFc(id) {
+  if (!confirm('Xóa thẻ Flashcard cá nhân này?')) return;
+  settings.fcCustom = (settings.fcCustom || []).filter(c => c.id !== id);
+  if (settings.fcSrs) delete settings.fcSrs[id];
+  save();
+  rebuildFcQueue(true);
+  renderFlashcards();
+}
+
+function resetFcSrs() {
+  if (!confirm('Đặt lại toàn bộ tiến độ lặp lại SRS về Cấp 0 (chưa học)?')) return;
+  settings.fcSrs = {};
+  fcUndoStack = [];
+  save();
+  rebuildFcQueue(true);
+  renderFlashcards();
+  showToast('↺ Đã đặt lại tiến độ học Flashcard.');
+}
+
+function renderFlashcards() {
+  const all = getAllFlashcards();
+  const dueAll = all.filter(c => isFcDue(c.id)).length;
+  const learnCnt = all.filter(c => { const l = getFcLevel(c.id); return l >= 1 && l <= 4; }).length;
+  const masterCnt = all.filter(c => getFcLevel(c.id) >= 5).length;
+
+  $('fcDueBadge').textContent = dueAll;
+  if ($('fcStatDue')) {
+    $('fcStatDue').textContent = dueAll;
+    $('fcStatLearn').textContent = learnCnt;
+    $('fcStatMaster').textContent = masterCnt;
+    $('fcTotalLabel').textContent = `${all.length} thẻ`;
+  }
+  if (guideMode !== 'fc') return;
+
+  const validIds = new Set(all.map(c => c.id));
+  fcQueue = fcQueue.filter(id => validIds.has(id));
+  if (fcCurrentId && !validIds.has(fcCurrentId)) fcCurrentId = fcQueue[0] || null;
+
+  // Chip chọn chế độ ôn
+  $('fcModeChips').innerHTML =
+    `<button class="chip ${fcScope === 'due' ? 'on' : ''}" onclick="setFcScope('due')">🔥 Cần ôn hôm nay (${dueAll})</button>` +
+    `<button class="chip ${fcScope === 'all' ? 'on' : ''}" onclick="setFcScope('all')">📚 Ôn tất cả (${all.length})</button>` +
+    (fcScope === 'lvl' && fcLevelFilter !== null ? `<button class="chip on" onclick="setFcScope('due')">Cấp ${fcLevelFilter} (${SRS_KHOANG[fcLevelFilter]}d) ✕</button>` : '');
+
+  // Chip lọc chủ đề
+  $('fcTopicChips').innerHTML = GUIDE_TOPICS.map(([v, l]) =>
+    `<button class="chip ${fcTopic === v ? 'on' : ''}" onclick="setFcTopic('${v}')">${l}</button>`
+  ).join('');
+
+  // Render thẻ hiện tại
+  const card = all.find(c => c.id === fcCurrentId);
+  if (!card) {
+    $('fcArea').innerHTML = `
+      <div class="fc-empty">
+        <div style="font-size:28px;margin-bottom:6px">🎉</div>
+        <b>${fcScope === 'due' ? 'Tuyệt vời! Bạn đã ôn xong hết thẻ cần ôn hôm nay.' : 'Không có thẻ nào trong bộ lọc này.'}</b>
+        <div style="margin-top:6px"><small>Các thẻ đã nhớ sẽ tự quay lại đúng lịch 1 · 3 · 7 · 14 · 30 · 60 · 120 ngày.</small></div>
+        <div class="row" style="margin-top:12px">
+          ${fcScope !== 'all' ? `<button class="sec" onclick="setFcScope('all')">📚 Ôn thêm tất cả thẻ</button>` : ''}
+          ${fcUndoStack.length ? `<button class="sec" onclick="undoFc()">↺ Hoàn tác</button>` : ''}
+        </div>
+      </div>`;
+  } else {
+    const lvl = getFcLevel(card.id);
+    const st = getFcState(card.id);
+    const moi = !st.han;
+    const isDueNow = !st.han || st.han <= Date.now();
+    const nextLvl = moi ? 1 : Math.min(lvl + 1, SRS_KHOANG.length - 1);
+    const nextDays = SRS_KHOANG[nextLvl];
+    const okLabel = isDueNow ? `✓ Đã nhớ (+${nextDays} ngày)` : `✓ Đã nhớ (Ôn thêm)`;
+    const idxPos = Math.max(1, fcQueue.indexOf(card.id) + 1);
+
+    $('fcArea').innerHTML = `
+      <div class="fc-stage">
+        <div class="fc-card ${fcFlipped ? 'flipped' : ''}" id="fcCardEl" onclick="flipFc()">
+          <div class="fc-face front">
+            <div class="fc-top">
+              <span>${TOPIC_NAMES[card.topic] || '📚 Kiến thức'}</span>
+              <span class="cap-pill c${lvl}">Cấp ${lvl}${lvl > 0 ? ' · ' + SRS_KHOANG[lvl] + 'd' : ''}</span>
+            </div>
+            <div class="fc-q">${esc(card.front)}</div>
+            <div class="fc-hint">${fmtFcDue(card.id)} · Chạm thẻ để lật xem đáp án</div>
+          </div>
+          <div class="fc-face back">
+            <div class="fc-top">
+              <span>💡 Đáp án</span>
+              <span class="cap-pill c${lvl}">Cấp ${lvl}${lvl > 0 ? ' · ' + SRS_KHOANG[lvl] + 'd' : ''}</span>
+            </div>
+            <div class="fc-a">${esc(card.back)}</div>
+            <div class="fc-hint">Đánh giá mức độ nhớ của bạn bên dưới</div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-acts">
+        <button type="button" class="btn-no" onclick="rateFc(false)">✕ Chưa nhớ (Ôn lại)</button>
+        <button type="button" class="btn-ok" onclick="rateFc(true)">${okLabel}</button>
+      </div>
+      <div class="fc-sub-acts">
+        <small>Còn <b>${fcQueue.length}</b> thẻ trong phiên (${idxPos}/${fcQueue.length})</small>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="sec" onclick="flipFc()">🔄 Lật thẻ</button>
+          <button type="button" class="sec" onclick="shuffleFcQueue()">🔀 Xáo</button>
+          ${fcUndoStack.length ? `<button type="button" class="sec" onclick="undoFc()">↺ Hoàn tác</button>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  // Phân bố 8 cấp bậc (Cấp 0 .. Cấp 7: 1, 3, 7, 14, 30, 60, 120 ngày)
+  const counts = Array(SRS_KHOANG.length).fill(0);
+  all.forEach(c => counts[getFcLevel(c.id)]++);
+  $('fcLevelGrid').innerHTML = SRS_KHOANG.map((days, lvl) => `
+    <button type="button" class="srs-box ${fcScope === 'lvl' && fcLevelFilter === lvl ? 'on' : ''}" onclick="setFcScope('lvl', ${lvl})">
+      <b>${counts[lvl]}</b>
+      <span>${lvl === 0 ? 'Cấp 0 · Mới' : `C${lvl} · ${days} ngày`}</span>
+    </button>
+  `).join('');
+
+  // Danh sách thẻ tự thêm
+  const customs = settings.fcCustom || [];
+  $('fcCustomCard').style.display = customs.length ? 'block' : 'none';
+  if (customs.length) {
+    $('fcCustomList').innerHTML = customs.map(c => `
+      <div class="item">
+        <div class="item-info">
+          <b>${esc(c.front)}</b>
+          <div><small>${TOPIC_NAMES[c.topic] || ''} · Cấp ${getFcLevel(c.id)} · ${fmtFcDue(c.id)}</small></div>
+        </div>
+        <button class="icon-btn" title="Xóa thẻ" onclick="delCustomFc('${c.id}')">✕</button>
+      </div>
+    `).join('');
+  }
+}
+
+// Phím tắt học Flashcard trên máy tính (Space: lật, ←/1: chưa nhớ, →/2: đã nhớ)
+document.addEventListener('keydown', e => {
+  if (guideMode !== 'fc') return;
+  const guideTab = $('t-guide');
+  if (!guideTab || !guideTab.classList.contains('show')) return;
+  if (document.querySelector('.modal.show')) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); flipFc(); }
+  else if (e.key === 'ArrowLeft' || e.key === '1') { e.preventDefault(); rateFc(false); }
+  else if (e.key === 'ArrowRight' || e.key === '2') { e.preventDefault(); rateFc(true); }
+  else if (e.key === 'z' || e.key === 'Z') { undoFc(); }
+});
 
 applyRecurring();
 initGhUi();

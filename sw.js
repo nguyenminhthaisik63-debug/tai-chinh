@@ -1,5 +1,5 @@
-// Phiên bản v8: Thêm tab Kiến thức tài chính, Network-First cho HTML để luôn nhận bản mới ngay lập tức, bỏ qua API GitHub
-const CACHE = 'tai-chinh-v8';
+// Phiên bản v9: Thêm Flashcard SRS (1-3-7-14-30-60-120 ngày) trong tab Kiến thức, Network-First cho HTML
+const CACHE = 'tai-chinh-v9';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
